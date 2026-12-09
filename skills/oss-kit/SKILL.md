@@ -1,0 +1,54 @@
+---
+name: oss-kit
+description: "Guide the user through making a GitHub repo ready to be open source, or checking one that is: a security policy, a contribution policy, issue forms, code scanning, the OpenSSF Scorecard, Dependabot, and safe repo settings, applied with the oss-kit command. Use it when the user wants to open-source a repo, make it public, harden a public repo, or asks what a repo needs before going public."
+---
+
+# Making a repo ready to be open source
+
+The `oss-kit` command copies the kit's files into a repo and sets the repo's GitHub settings. Walk the user through the steps below in order, one at a time, saying what each does before you run it. Change nothing on GitHub, and make nothing public, without the user's yes for that step.
+
+## 1. Look before you change
+
+- Which repo, and is it on GitHub yet (`gh repo view <owner>/<repo>`)? Public or private? Note what it already has: README, LICENSE, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, `.github/ISSUE_TEMPLATE/`, `.github/workflows/`, `.github/dependabot.yml`. `oss-kit apply` keeps every file the repo has, so say which ones it will leave alone.
+- `gh` must be installed and logged in as someone who administers the repo (`gh auth status`).
+
+## 2. Ask what the files need
+
+Ask, in one message: the project's display name, a one-line description, the email for security and conduct reports, and the contribution policy (are pull requests from others welcome?). The owner and the repo's name come from `gh repo view`.
+
+## 3. Apply the files
+
+```bash
+oss-kit apply --repo <path> --owner <owner> --name "<name>" --email <email> --description "<one line>"
+```
+
+Then go through what it wrote with the user:
+
+- **README.md**: fill in the sections from what the project is; keep the badges.
+- **SECURITY.md**: what ships to users and what builds it, and how soon they answer.
+- **CONTRIBUTING.md**: their pull request policy, in their words.
+- **`.github/workflows/codeql.yml`**: add the repo's languages to the matrix (python, javascript-typescript, go, java-kotlin, ruby, csharp, c-cpp, swift, rust).
+- **`.github/dependabot.yml`**: add the repo's package ecosystem (pip, uv, npm, cargo, gomod, ...).
+- **LICENSE**: if there is none, help them choose one (https://choosealicense.com); do not choose for them.
+- A file the repo already had: compare it with the kit's copy (`oss-kit template` prints where it is) and suggest what to merge.
+
+Commit on a branch and open a pull request, as the repo usually works.
+
+## 4. Set the settings
+
+After the files are on the default branch, with the user's yes:
+
+```bash
+oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>"
+```
+
+It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. Ask which CI job names main should require; none is a valid answer.
+
+## 5. Before the repo goes public
+
+Go through these with the user; the visibility flip is theirs:
+
+- The whole history holds no secret, private name or internal link. Secret scanning finds known formats only; search for what they know is sensitive (`git log -p -S '<word>'`).
+- A license is in place.
+- If a GitHub Project holds the board, it is made public too.
+- After the flip: GitHub's web UI sets the social preview image; the OpenSSF Best Practices badge needs the project registered at https://www.bestpractices.dev; the Scorecard badge fills in after its first run on main.

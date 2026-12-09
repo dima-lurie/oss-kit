@@ -19,12 +19,18 @@ jobs:
         with:
           persist-credentials: false
       - name: the scripts parse
-        run: for f in scripts/*.sh; do sh -n "$f"; done
+        run: for f in scripts/*.sh bin/oss-kit; do sh -n "$f"; done
+      - name: the plugin's manifests are JSON, and the command reaches the scripts
+        run: |
+          python3 -m json.tool .claude-plugin/plugin.json >/dev/null
+          python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
+          test "$(bin/oss-kit template)" = "$PWD/template"
+          bin/oss-kit 2>/dev/null && exit 1 || test $? -eq 2
       - name: apply.sh fills the template and keeps what the repo has
         run: |
           repo=$(mktemp -d)/demo
           mkdir -p "$repo" && echo mine > "$repo/README.md"
-          scripts/apply.sh --repo "$repo" --owner octocat --name 'A & B|C' --email a@b.c --description 'x \ y'
+          bin/oss-kit apply --repo "$repo" --owner octocat --name 'A & B|C' --email a@b.c --description 'x \ y'
           test "$(cat "$repo/README.md")" = mine
           if grep -rn '{{[A-Z]*}}' "$repo"; then echo "a placeholder is left"; exit 1; fi
           grep -q 'A & B|C has one maintainer' "$repo/CONTRIBUTING.md"

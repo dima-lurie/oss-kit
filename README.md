@@ -33,7 +33,18 @@ Every action in the workflows is pinned to a commit, and every job holds only th
 
 **Settings**, applied by `scripts/settings.sh` through the GitHub CLI: squash merges only and branches deleted on merge; the wiki off; secret scanning and push protection; private vulnerability reporting; Dependabot alerts; a read-only workflow token; your approval before any outside contributor's workflow runs; the labels the open forms set; and a ruleset, `protect-main`, under which `main` changes only through a pull request, is never force-pushed or deleted, and requires the checks you name.
 
-## Use it
+## Use it with Claude Code
+
+oss-kit is a Claude Code plugin, from its own marketplace in this repo:
+
+```
+/plugin marketplace add dima-lurie/oss-kit
+/plugin install oss-kit@oss-kit
+```
+
+Then ask Claude to make your repo open-source ready. The skill `/oss-kit:oss-kit` walks you through the steps below one at a time: it asks for your project's details, applies the files, helps you fill them in, sets the settings with your yes, and goes through the checklist before you make the repo public. The plugin puts the command `oss-kit` on the PATH: `oss-kit apply`, `oss-kit settings` and `oss-kit template`.
+
+## Use it by hand
 
 It needs git, the [GitHub CLI](https://cli.github.com) logged in as someone who administers the repo, and a POSIX shell (macOS or Linux).
 
