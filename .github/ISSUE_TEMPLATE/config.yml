@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing
+    url: https://github.com/dima-lurie/oss-kit/blob/main/CONTRIBUTING.md
+    about: How to propose something or report a bug.
+  - name: Report a security vulnerability
+    url: https://github.com/dima-lurie/oss-kit/security/policy
+    about: Report it privately, never in an issue.

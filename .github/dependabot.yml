@@ -1,0 +1,16 @@
+# Dependabot keeps the actions the workflows pin by commit up to date, a week after each release, when a hijacked
+# release is most likely caught. Add an entry for your own package ecosystem (pip, uv, npm, cargo, ...).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

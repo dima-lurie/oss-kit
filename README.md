@@ -1,0 +1,66 @@
+# oss-kit
+
+**Make a GitHub repo ready to be open source: the files, the workflows and the settings, in two commands.**
+
+<div align="center">
+
+[![Tests](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml?query=branch%3Amain) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dima-lurie/oss-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/dima-lurie/oss-kit) [![CodeQL](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml) [![License](https://img.shields.io/github/license/dima-lurie/oss-kit)](LICENSE)
+
+</div>
+
+Making a repo public is easy. Making it ready for strangers takes more: a way to report a vulnerability privately, a contribution policy they find before they open a pull request, issue forms that keep outsiders' reports apart from your own work, code scanning, a supply-chain score, and settings that keep `main` safe. oss-kit holds all of it, written once, for any project on GitHub, in any language.
+
+This repo uses its own kit.
+
+## What you get
+
+**Files**, copied into your repo by `scripts/apply.sh`, with your project's name, owner and contact filled in:
+
+| File | What it does |
+|---|---|
+| `README.md` | A skeleton: a tagline, badges (Scorecard, CodeQL, license), and the sections a visitor looks for |
+| `SECURITY.md` | How to report a vulnerability privately, through GitHub's private vulnerability reporting, and what is covered |
+| `CONTRIBUTING.md` | Who may contribute and how: proposals and bug reports as issues, pull requests by your rule |
+| `CODE_OF_CONDUCT.md` | The Contributor Covenant 3.0, with your contact for reports |
+| `.github/ISSUE_TEMPLATE/` | Two forms open to anyone, **Proposal** and **Bug report**, and blank issues off, with links to the two files above |
+| `.github/workflows/outsider-forms.yml` | Closes, with an explanation, an outsider's issue opened through any other form you add for yourself |
+| `.github/workflows/lock-own-threads.yml` | Locks your own issues and pull requests, so only collaborators comment on them |
+| `.github/workflows/codeql.yml` | CodeQL code scanning on every PR, every push to main and weekly |
+| `.github/workflows/scorecard.yml` | The OpenSSF Scorecard, its result published for the README's badge |
+| `.github/dependabot.yml` | Dependabot moves the actions the workflows pin by commit, a week after each release |
+
+Every action in the workflows is pinned to a commit, and every job holds only the permissions it needs.
+
+**Settings**, applied by `scripts/settings.sh` through the GitHub CLI: squash merges only and branches deleted on merge; the wiki off; secret scanning and push protection; private vulnerability reporting; Dependabot alerts; a read-only workflow token; your approval before any outside contributor's workflow runs; the labels the open forms set; and a ruleset, `protect-main`, under which `main` changes only through a pull request, is never force-pushed or deleted, and requires the checks you name.
+
+## Use it
+
+It needs git, the [GitHub CLI](https://cli.github.com) logged in as someone who administers the repo, and a POSIX shell (macOS or Linux).
+
+```sh
+git clone https://github.com/dima-lurie/oss-kit
+oss-kit/scripts/apply.sh --repo path/to/your-repo --owner your-account --name "Your Project" --email you@example.com \
+  --description "One line that says what it is."
+# read what it wrote, fill in the README and SECURITY.md, commit and push, then:
+oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
+```
+
+- `apply.sh` never overwrites a file your repo already has. It names it instead, for you to merge by hand.
+- `settings.sh` can run again: it sets the same values, and creates the ruleset only when none named `protect-main` exists.
+- Add your languages to `codeql.yml` and your package ecosystem to `dependabot.yml`.
+- Two things GitHub sets only in its web UI are listed at the end of `settings.sh`: a social preview image, and the OpenSSF Best Practices badge, which needs the project registered at https://www.bestpractices.dev.
+
+## Before you make the repo public
+
+- Look through the whole history for what should not be public: secrets, private names, internal links. Secret scanning finds known secret formats only.
+- Pick a license, and add it as `LICENSE` (https://choosealicense.com).
+- Decide your contribution policy, and write it in `CONTRIBUTING.md`, before anyone can open a pull request.
+- If a GitHub Project holds the board, make it public too, or the links to it lead nowhere.
+
+## Contributing
+
+Proposals and bug reports are welcome as issues, through the **Proposal** and **Bug report** forms. See [CONTRIBUTING.md](CONTRIBUTING.md), and report a vulnerability privately, as [SECURITY.md](SECURITY.md) says.
+
+## License
+
+Apache-2.0.

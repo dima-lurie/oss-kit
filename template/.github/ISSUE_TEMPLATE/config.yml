@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing
+    url: https://github.com/{{OWNER}}/{{REPO}}/blob/main/CONTRIBUTING.md
+    about: How to propose something or report a bug.
+  - name: Report a security vulnerability
+    url: https://github.com/{{OWNER}}/{{REPO}}/security/policy
+    about: Report it privately, never in an issue.
