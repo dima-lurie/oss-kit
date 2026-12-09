@@ -1,0 +1,26 @@
+#!/bin/sh
+# oss-kit, as the Claude Code plugin puts it on the Bash tool's PATH: the kit's two scripts under one command.
+#
+#   oss-kit apply --repo <path> --owner <github-owner> --name <project name> --email <contact> [--slug ..] [--description ..]
+#   oss-kit settings <owner>/<repo> [--checks "<check> ..."]
+#   oss-kit template      the folder of the template files, to read or compare with
+self=$0
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case $target in
+    /*) self=$target ;;
+    *) self=$(dirname -- "$self")/$target ;;
+  esac
+done
+kit=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd)
+
+case ${1-} in
+  apply) shift; exec sh "$kit/scripts/apply.sh" "$@" ;;
+  settings) shift; exec sh "$kit/scripts/settings.sh" "$@" ;;
+  template) echo "$kit/template" ;;
+  *)
+    echo "usage: oss-kit apply --repo <path> --owner <owner> --name <name> --email <email> [--slug <repo>] [--description <line>]" >&2
+    echo "       oss-kit settings <owner>/<repo> [--checks \"<check> ...\"]" >&2
+    echo "       oss-kit template" >&2
+    exit 2 ;;
+esac

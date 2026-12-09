@@ -1,0 +1,14 @@
+{
+  "name": "oss-kit",
+  "description": "oss-kit's own marketplace: the one plugin in this repo.",
+  "owner": {
+    "name": "dima-lurie"
+  },
+  "plugins": [
+    {
+      "name": "oss-kit",
+      "description": "Make a GitHub repo ready to be open source: a skill that guides you, and the files, workflows and settings it applies.",
+      "source": "./"
+    }
+  ]
+}
