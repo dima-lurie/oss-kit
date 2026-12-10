@@ -1,5 +1,6 @@
 {
   "name": "oss-kit",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "Make a GitHub repo ready to be open source: a skill that guides you, and the files, workflows and settings it applies."
 }

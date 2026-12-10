@@ -68,6 +68,16 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 - Decide your contribution policy, and write it in `CONTRIBUTING.md`, before anyone can open a pull request.
 - If a GitHub Project holds the board, make it public too, or the links to it lead nowhere.
 
+## What is in this repo
+
+| Path | What it holds | Ships with the plugin |
+| --- | --- | --- |
+| [`template/`](template/) | The files `apply.sh` copies into your repo | Yes |
+| [`scripts/`](scripts/), [`bin/`](bin/) | `apply.sh`, `settings.sh` and the `oss-kit` command that runs them | Yes |
+| [`skills/`](skills/), [`.claude-plugin/`](.claude-plugin/) | The skill that guides you, and the plugin's manifests | Yes |
+| [`blueprint/`](blueprint/) | oss-kit's design records, kept with [Blueprint](https://github.com/dima-lurie/blueprint) | No |
+| [`.caliper.toml`](.caliper.toml), [`agent-contracts/`](agent-contracts/), [`.githooks/`](.githooks/), [`tests/`](tests/) | The repo's tooling, [caliper](https://github.com/dima-lurie/caliper): issues, a board, commits, releases and the tests | No |
+
 ## Contributing
 
 Proposals and bug reports are welcome as issues, through the **Proposal** and **Bug report** forms. See [CONTRIBUTING.md](CONTRIBUTING.md), and report a vulnerability privately, as [SECURITY.md](SECURITY.md) says.

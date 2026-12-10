@@ -1,0 +1,13 @@
+{
+  "name": "oss-kit",
+  "short_name": "oss-kit",
+  "types": [
+    "system"
+  ],
+  "schema_version": 1,
+  "next_number": {
+    "D": 1,
+    "C": 1,
+    "R": 1
+  }
+}
