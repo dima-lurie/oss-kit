@@ -1,0 +1,85 @@
+# The dev tools and the tests of the kit's scripts. Not a package: the kit is shell scripts and template files. The
+# repo's tooling is caliper, installed by version (agent-contracts/core.md E2).
+[project]
+name = "oss-kit-tools"
+version = "0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "pytest",
+    "ruff",
+    "ty>=1.0.0",
+]
+
+[tool.uv]
+package = false
+# Read by uv locally and by setup-uv in CI, so both run the same uv.
+required-version = ">=0.13.6,<0.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# .githooks/pytest runs the tests under coverage (agent-contracts/gate.md C4). The kit itself is shell, which coverage
+# cannot measure, so the source it measures is the tests: the minimum keeps every test running, not skipped.
+[tool.coverage.run]
+source = ["tests"]
+parallel = true
+
+[tool.coverage.report]
+fail_under = 95
+skip_empty = true
+include_namespace_packages = true
+
+# The user's own rule set (~/.config/ruff.toml), copied so the editor, the hook and CI agree.
+# The Python version comes from requires-python.
+[tool.ruff]
+src = ["tests"]
+line-length = 120
+
+[tool.ruff.lint]
+preview = true
+select = ["ALL"]
+ignore = [
+    # whole linters or groups (these have no names)
+    "DOC",
+    "TD",
+    "D",
+    "ANN",
+    "FA",
+    "PT",
+    "S",
+    "PLR",
+    "FBT",
+    "ARG",
+    "TC",
+    "E26",
+    # single rules
+    "bad-quotes-inline-string",
+    "blind-except",
+    "complex-structure",
+    "datetime-timezone-utc",
+    "implicit-namespace-package",
+    "line-contains-todo",
+    "logging-f-string",
+    "missing-copyright-notice",
+    "missing-trailing-comma",
+    "private-member-access",
+    "raise-vanilla-args",
+    "raw-string-in-exception",
+    "try-consider-else",
+    "unsorted-imports",
+    "zip-without-explicit-strict",
+]
+extend-fixable = ["B"]
+
+[tool.ruff.lint.pylint]
+max-args = 5
+
+[tool.ruff.lint.mccabe]
+max-complexity = 7
+
+[tool.ty.environment]
+extra-paths = ["tests"]

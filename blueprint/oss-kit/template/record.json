@@ -1,0 +1,13 @@
+{
+  "name": "The template files",
+  "short_name": "template",
+  "types": [
+    "code"
+  ],
+  "schema_version": 1,
+  "next_number": {
+    "D": 1,
+    "C": 1,
+    "R": 1
+  }
+}

@@ -1,5 +1,13 @@
-# The kit's own check, required by the ruleset protect-main: the scripts parse, and apply.sh fills every placeholder
-# of the template into an empty repo and keeps a file the repo already has.
+# caliper 0.4.0 wrote this file (caliper repo setup); to keep your own copy, edit it and delete this line.
+# The repo's tests and checks (agent-contracts/gate.md C4), required by the ruleset protect-main.
+# Runs on every PR, not only ones touching Python: a required check that never runs blocks the merge.
+# Runs on every commit to main too (dima-lurie/blueprint#197): protect-main does not require a PR to be up to date
+# with main, so two PRs that each pass can break main together, and this run shows it at once. It blocks no merge,
+# but a release waits for the run of its commit (release.yml, dima-lurie/blueprint#238). Linux only: macOS is checked
+# by the author's own use.
+# On main, the job badges writes the coverage total to the branch badges, where a README badge can read it through
+# shields.io (dima-lurie/blueprint#280). It alone of this workflow may write, and only that branch: protect-main
+# covers main alone.
 name: Tests
 
 on:
@@ -7,31 +15,62 @@ on:
   push:
     branches: [main]
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   tests:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    outputs:
+      coverage: ${{ steps.total.outputs.coverage }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - name: the scripts parse
-        run: for f in scripts/*.sh bin/oss-kit; do sh -n "$f"; done
-      - name: the plugin's manifests are JSON, and the command reaches the scripts
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      # The same files a developer runs, pre-commit as a hook and pytest by hand, so local and CI checks cannot drift
+      # (agent-contracts/gate.md C4).
+      - run: .githooks/pre-commit  # ruff format, ruff check, ty, caliper repo check
+      - run: .githooks/pytest
+      # The total of the run above, from the data it leaves; its minimum was already applied there.
+      - id: total
+        if: github.event_name == 'push'
         run: |
-          python3 -m json.tool .claude-plugin/plugin.json >/dev/null
-          python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
-          test "$(bin/oss-kit template)" = "$PWD/template"
-          bin/oss-kit 2>/dev/null && exit 1 || test $? -eq 2
-      - name: apply.sh fills the template and keeps what the repo has
+          total=$(uv run --locked coverage report --format=total --fail-under=0)
+          echo "coverage=$total" >> "$GITHUB_OUTPUT"
+
+  # coverage.json, a shields.io endpoint file on the branch badges, written only from a passing run on main.
+  badges:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # A badge that fails to update never makes the run fail: release.py publishes only on a run that ends success.
+    continue-on-error: true
+    # One at a time, so two runs never race each other's push; queue: max keeps every waiting job, where the default
+    # would cancel all but the newest and end their runs cancelled.
+    concurrency:
+      group: badges
+      queue: max
+    steps:
+      - name: Write coverage.json to the branch badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COVERAGE: ${{ needs.tests.outputs.coverage }}
         run: |
-          repo=$(mktemp -d)/demo
-          mkdir -p "$repo" && echo mine > "$repo/README.md"
-          bin/oss-kit apply --repo "$repo" --owner octocat --name 'A & B|C' --email a@b.c --description 'x \ y'
-          test "$(cat "$repo/README.md")" = mine
-          if grep -rn '{{[A-Z]*}}' "$repo"; then echo "a placeholder is left"; exit 1; fi
-          grep -q 'A & B|C has one maintainer' "$repo/CONTRIBUTING.md"
-          test "$(find template -type f | wc -l)" -eq "$(find "$repo" -type f | wc -l)"  # every file, README kept
+          case "$COVERAGE" in ''|*[!0-9]*) echo "No coverage total from the tests job: '$COVERAGE'"; exit 1;; esac
+          git init -q -b badges badges && cd badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # Only the tip of main writes, so a late or rerun run of an older commit cannot replace a newer number.
+          tip=$(git ls-remote "$url" refs/heads/main | cut -f1)
+          if [ "$tip" != "$GITHUB_SHA" ]; then echo "$GITHUB_SHA is not the tip of main ($tip); badge left as is."; exit 0; fi
+          # The first run finds no branch and starts it; a fetch that fails otherwise ends in a refused push.
+          if git fetch -q --depth=1 "$url" badges; then git reset -q --hard FETCH_HEAD; fi
+          # Always green: the job runs only after the tests passed, and they fail under the minimum (fail_under).
+          printf '{"schemaVersion": 1, "label": "coverage", "message": "%s%%", "color": "brightgreen"}\n' \
+            "$COVERAGE" > coverage.json
+          git add coverage.json
+          if git diff --cached --quiet; then echo "Badge unchanged: coverage $COVERAGE%."; exit 0; fi
+          git commit -q -m "ci: coverage $COVERAGE% at $GITHUB_SHA"
+          git push -q "$url" HEAD:badges

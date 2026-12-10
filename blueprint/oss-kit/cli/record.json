@@ -1,0 +1,13 @@
+{
+  "name": "The oss-kit command and its scripts",
+  "short_name": "cli",
+  "types": [
+    "code"
+  ],
+  "schema_version": 1,
+  "next_number": {
+    "D": 1,
+    "C": 1,
+    "R": 1
+  }
+}

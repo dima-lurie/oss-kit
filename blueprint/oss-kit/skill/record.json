@@ -1,0 +1,13 @@
+{
+  "name": "The oss-kit skill",
+  "short_name": "skill",
+  "types": [
+    "skill"
+  ],
+  "schema_version": 1,
+  "next_number": {
+    "D": 1,
+    "C": 1,
+    "R": 1
+  }
+}
