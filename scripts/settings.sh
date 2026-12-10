@@ -2,14 +2,14 @@
 # Sets a GitHub repo's settings for an open-source project, through the GitHub CLI (gh, logged in as someone who
 # administers the repo). Each step says what it set; a step that fails stops it, saying which. Running it again
 # sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
-# --checks sets it again, the checks named, in place of what it held, and a run without --checks leaves it as it is.
+# --checks sets the checks it requires and keeps the rest of it, and a run without --checks leaves it as it is.
 #
 #   scripts/settings.sh <owner>/<repo> [--checks "tests lint"]
 #
 # --checks names the status checks main requires, the names of your CI jobs, which run on GitHub Actions: a check
 # counts only when GitHub Actions posts it, so no other app can pass it. With none, main requires a pull request
 # but no check.
-set -eu
+set -euf
 
 [ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"]" >&2; exit 2; }
 repo=$1; shift
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
 done
 for check in $checks; do
   case $check in
-    *[\"\\]*) echo "a check name holds no quote or backslash: $check" >&2; exit 2 ;;
+    *[\"\\]*) printf 'a check name holds no quote or backslash: %s\n' "$check" >&2; exit 2 ;;
   esac
 done
 command -v gh >/dev/null 2>&1 || { echo "gh is not installed: https://cli.github.com" >&2; exit 1; }
@@ -67,24 +67,30 @@ required=
 for check in $checks; do
   required="$required${required:+,}{\"context\": \"$check\", \"integration_id\": $actions}"
 done
+checks_rule="{\"type\": \"required_status_checks\", \"parameters\": {
+  \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
 rules='{"type": "deletion"}, {"type": "non_fast_forward"},
   {"type": "pull_request", "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
     "require_code_owner_review": false, "require_last_push_approval": false,
     "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"]}}'
-[ -z "$required" ] || rules="$rules, {\"type\": \"required_status_checks\", \"parameters\": {
-    \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
-ruleset=$(printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
-  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}' "$rules")
+[ -z "$required" ] || rules="$rules, $checks_rule"
 id=$(gh api "$api/rulesets?includes_parents=false" --paginate --jq '.[] | select(.name == "protect-main") | .id') ||
   { echo "failed: reading the repo's rulesets" >&2; exit 1; }
 if [ -z "$id" ]; then
-  printf '%s\n' "$ruleset" | step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" \
+  printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
+    "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}\n' "$rules" |
+    step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" \
     gh api -X POST "$api/rulesets" --input -
 elif [ -n "$checks_given" ]; then
-  printf '%s\n' "$ruleset" | step "the ruleset protect-main, which existed, set again, requiring: $checks" \
+  # Only the checks change: the rule that requires them is replaced, or added, and every other rule, the bypass list
+  # and the enforcement stay as they are, so a re-run never undoes what was set on the ruleset by hand.
+  rules=$(gh api "$api/rulesets/$id" --jq "{rules: (if any(.rules[]; .type == \"required_status_checks\")
+    then .rules | map(if .type == \"required_status_checks\" then .parameters.required_status_checks = [$required] else . end)
+    else .rules + [$checks_rule] end)}") || { echo "failed: reading the ruleset protect-main" >&2; exit 1; }
+  printf '%s\n' "$rules" | step "the checks protect-main requires, its other rules kept: $checks" \
     gh api -X PUT "$api/rulesets/$id" --input -
 else
-  echo "kept: the ruleset protect-main, which exists, as it is; --checks would set it again with the checks named"
+  echo "kept: the ruleset protect-main, which exists, as it is; --checks would set the checks it requires"
 fi
 
 cat <<EOF

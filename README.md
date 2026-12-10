@@ -57,7 +57,7 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 ```
 
 - `apply.sh` never overwrites a file your repo already has. It names it instead, for you to merge by hand.
-- `settings.sh` can run again: it sets the same values. It creates the ruleset `protect-main` when it does not exist; when it does, a run with `--checks` sets it again with the checks named, and a run without leaves it as it is.
+- `settings.sh` can run again: it sets the same values. It creates the ruleset `protect-main` when it does not exist; when it does, a run with `--checks` changes only the checks it requires, keeping every rule and bypass you set on it by hand, and a run without leaves it as it is.
 - The checks you name are your CI jobs on GitHub Actions: `main` takes a check only when GitHub Actions posts it, so no other app can pass it under the same name.
 - Add your languages to `codeql.yml` and your package ecosystem to `dependabot.yml`.
 - Two things GitHub sets only in its web UI are listed at the end of `settings.sh`: a social preview image, and the OpenSSF Best Practices badge, which needs the project registered at https://www.bestpractices.dev.
