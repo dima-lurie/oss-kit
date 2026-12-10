@@ -1,7 +1,7 @@
 {
   "id": "R001.01",
-  "title": "Change only the checks rule of an existing protect-main",
-  "statement": "Read the ruleset, replace its required_status_checks rule and keep the rules the user added by hand.",
-  "why": "Editing the ruleset's JSON in place needs a JSON tool beside POSIX sh and gh, and the script owns protect-main: it sets it as it would create it, as it sets every other setting.",
+  "title": "Set an existing protect-main again as a whole",
+  "statement": "On a re-run with --checks, send the whole ruleset as the script would create it, with the checks named, in place of what it held.",
+  "why": "It drops rules, approvals and the enforcement set by hand, in silence, so a re-run could weaken main. gh's own jq lets the script change the checks rule alone.",
   "of": "D002"
 }
