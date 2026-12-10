@@ -42,7 +42,7 @@ After the files are on the default branch, with the user's yes:
 oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>"
 ```
 
-It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. Ask which CI job names main should require; none is a valid answer.
+It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. Ask which CI job names main should require; none is a valid answer. They must be GitHub Actions jobs: the ruleset takes a check only when GitHub Actions posts it. When `protect-main` already exists, a run with `--checks` sets it again with those checks, in place of the rules it held, and a run without leaves it alone.
 
 ## 5. Before the repo goes public
 

@@ -1,21 +1,32 @@
 #!/bin/sh
 # Sets a GitHub repo's settings for an open-source project, through the GitHub CLI (gh, logged in as someone who
 # administers the repo). Each step says what it set; a step that fails stops it, saying which. Running it again
-# sets the same values, except the ruleset, which it creates only when no ruleset named protect-main exists.
+# sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
+# --checks sets it again, the checks named, in place of what it held, and a run without --checks leaves it as it is.
 #
 #   scripts/settings.sh <owner>/<repo> [--checks "tests lint"]
 #
-# --checks names the status checks main requires, the names of your CI jobs; with none, main requires a pull
-# request but no check.
+# --checks names the status checks main requires, the names of your CI jobs, which run on GitHub Actions: a check
+# counts only when GitHub Actions posts it, so no other app can pass it. With none, main requires a pull request
+# but no check.
 set -eu
 
 [ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"]" >&2; exit 2; }
 repo=$1; shift
 checks=
+checks_given=
 while [ $# -gt 0 ]; do
   case $1 in
-    --checks) checks=$2; shift 2 ;;
+    --checks)
+      [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] ||
+        { echo "--checks needs one check name or more" >&2; exit 2; }
+      checks=$2; checks_given=1; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+for check in $checks; do
+  case $check in
+    *[\"\\]*) echo "a check name holds no quote or backslash: $check" >&2; exit 2 ;;
   esac
 done
 command -v gh >/dev/null 2>&1 || { echo "gh is not installed: https://cli.github.com" >&2; exit 1; }
@@ -49,23 +60,31 @@ step "label proposal" gh label create proposal --repo "$repo" --color C5DEF5 --f
 step "label bug" gh label create bug --repo "$repo" --color D73A4A --force \
   --description "A bug report from anyone, through the Bug report form"
 
-# main: changed only through a pull request, never deleted or force-pushed, and with the checks named.
-if gh api "$api/rulesets" --jq '.[].name' | grep -qx protect-main; then
-  echo "kept: the ruleset protect-main, which exists"
+# main: changed only through a pull request, never deleted or force-pushed, and with the checks named, each posted by
+# GitHub Actions (integration 15368), so that another app cannot post a passing check under the same name.
+actions=15368
+required=
+for check in $checks; do
+  required="$required${required:+,}{\"context\": \"$check\", \"integration_id\": $actions}"
+done
+rules='{"type": "deletion"}, {"type": "non_fast_forward"},
+  {"type": "pull_request", "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
+    "require_code_owner_review": false, "require_last_push_approval": false,
+    "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"]}}'
+[ -z "$required" ] || rules="$rules, {\"type\": \"required_status_checks\", \"parameters\": {
+    \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
+ruleset=$(printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
+  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}' "$rules")
+id=$(gh api "$api/rulesets?includes_parents=false" --paginate --jq '.[] | select(.name == "protect-main") | .id') ||
+  { echo "failed: reading the repo's rulesets" >&2; exit 1; }
+if [ -z "$id" ]; then
+  printf '%s\n' "$ruleset" | step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" \
+    gh api -X POST "$api/rulesets" --input -
+elif [ -n "$checks_given" ]; then
+  printf '%s\n' "$ruleset" | step "the ruleset protect-main, which existed, set again, requiring: $checks" \
+    gh api -X PUT "$api/rulesets/$id" --input -
 else
-  required=
-  for check in $checks; do
-    required="$required${required:+,}{\"context\": \"$check\"}"
-  done
-  rules='{"type": "deletion"}, {"type": "non_fast_forward"},
-    {"type": "pull_request", "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
-      "require_code_owner_review": false, "require_last_push_approval": false,
-      "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"]}}'
-  [ -z "$required" ] || rules="$rules, {\"type\": \"required_status_checks\", \"parameters\": {
-      \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
-  printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
-    "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}' "$rules" |
-    step "the ruleset protect-main on the default branch" gh api -X POST "$api/rulesets" --input -
+  echo "kept: the ruleset protect-main, which exists, as it is; --checks would set it again with the checks named"
 fi
 
 cat <<EOF
