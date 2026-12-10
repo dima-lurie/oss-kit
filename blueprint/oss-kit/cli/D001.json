@@ -1,0 +1,7 @@
+{
+  "id": "D001.01",
+  "title": "Required checks count only from GitHub Actions",
+  "statement": "Each check settings.sh makes protect-main require names GitHub Actions' integration_id, 15368, beside its name, so main takes the check only when GitHub Actions posts it.",
+  "why": "A check named by its name alone can be passed by any app that may post a status to the repo, so a passing check would prove nothing. The kit's CI is GitHub Actions.",
+  "topic": "interface"
+}

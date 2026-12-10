@@ -1,0 +1,7 @@
+{
+  "id": "R001.01",
+  "title": "Set an existing protect-main again as a whole",
+  "statement": "On a re-run with --checks, send the whole ruleset as the script would create it, with the checks named, in place of what it held.",
+  "why": "It drops rules, approvals and the enforcement set by hand, in silence, so a re-run could weaken main. gh's own jq lets the script change the checks rule alone.",
+  "of": "D002"
+}

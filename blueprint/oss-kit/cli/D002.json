@@ -1,0 +1,7 @@
+{
+  "id": "D002.01",
+  "title": "A re-run with --checks changes only the checks of protect-main",
+  "statement": "When protect-main exists, settings.sh with --checks replaces or adds only its required_status_checks rule, through gh's jq, and says so; every other rule, the bypass list and the enforcement stay. Without --checks it keeps the ruleset and says so.",
+  "why": "A --checks ignored in silence left main requiring the old checks, and a script that hardens a repo must not undo protection set by hand. Without --checks it cannot know which checks the repo wants.",
+  "topic": "interface"
+}

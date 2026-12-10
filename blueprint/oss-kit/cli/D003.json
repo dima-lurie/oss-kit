@@ -1,0 +1,8 @@
+{
+  "id": "D003.01",
+  "title": "Check names are taken as written, or refused",
+  "statement": "settings.sh refuses, with exit status 2 and before any call to GitHub, a --checks with no name, or a name holding a quote or a backslash; a name is never expanded as a file pattern.",
+  "why": "An empty --checks would read as a request to require nothing, a quote or backslash would break the JSON the script writes by hand, and a * would become the names of files.",
+  "topic": "interface",
+  "section": "failure"
+}
