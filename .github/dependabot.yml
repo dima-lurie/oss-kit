@@ -14,3 +14,16 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # The dev tools of the tests, locked in uv.lock.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      dev-tools:
+        patterns: ["*"]
