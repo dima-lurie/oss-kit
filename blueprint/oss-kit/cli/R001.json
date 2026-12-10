@@ -1,0 +1,7 @@
+{
+  "id": "R001.01",
+  "title": "Change only the checks rule of an existing protect-main",
+  "statement": "Read the ruleset, replace its required_status_checks rule and keep the rules the user added by hand.",
+  "why": "Editing the ruleset's JSON in place needs a JSON tool beside POSIX sh and gh, and the script owns protect-main: it sets it as it would create it, as it sets every other setting.",
+  "of": "D002"
+}

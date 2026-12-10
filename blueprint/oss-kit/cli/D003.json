@@ -1,0 +1,8 @@
+{
+  "id": "D003.01",
+  "title": "An empty or unsafe check name is refused",
+  "statement": "settings.sh refuses, with exit status 2 and before it changes anything, a --checks with no name, or a name holding a quote or a backslash.",
+  "why": "An empty --checks would read as a request to require nothing, and a quote or backslash would break the JSON the script writes by hand.",
+  "topic": "interface",
+  "section": "failure"
+}

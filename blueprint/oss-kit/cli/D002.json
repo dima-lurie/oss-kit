@@ -1,0 +1,7 @@
+{
+  "id": "D002.01",
+  "title": "A re-run with --checks sets protect-main again",
+  "statement": "When protect-main exists, settings.sh with --checks sets the whole ruleset again, as it would create it, with the checks named, and says so; without --checks it leaves the ruleset as it is and says it kept it.",
+  "why": "A re-run is how a repo changes its required checks, and a --checks ignored in silence left main requiring the old ones. Without --checks the script cannot know which checks the repo wants.",
+  "topic": "interface"
+}
