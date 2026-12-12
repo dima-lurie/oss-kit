@@ -6,13 +6,6 @@ This repo keeps its design in Blueprint records in `blueprint/`; they change onl
 
 Agent contracts are numbered rules with a why, each binding the agent in one area of the repo's tooling or its work with the user. They add to the agent's usual way of working and to any personal configuration it runs with, and win where they disagree.
 
-The repo's tooling is [caliper](https://github.com/dima-lurie/caliper), at the version `.caliper.toml` pins, run by the caliper plugin (installed from the workbench marketplace) or with `uvx`; `caliper repo setup` writes the files below and most of `.githooks/` and `.github/`. The kit's own copies of `outsider-forms.yml`, `lock-own-threads.yml` and the Proposal and Bug report forms are kept in place of caliper's, as this repo uses its own kit. The rules:
+The repo's tooling is [caliper](https://github.com/dima-lurie/caliper), at the version `.caliper.toml` pins, run by the caliper plugin (installed from the workbench marketplace) or with `uvx`; `caliper repo setup` writes them into `.caliper/contracts/`, loaded through their index below, and most of `.githooks/` and `.github/`. The kit's own copies of `outsider-forms.yml`, `lock-own-threads.yml` and the Proposal and Bug report forms are kept in place of caliper's, as this repo uses its own kit. The rules:
 
-@agent-contracts/core.md
-@agent-contracts/issues.md
-@agent-contracts/releases.md
-@agent-contracts/gate.md
-@agent-contracts/agreements.md
-
-Read on demand:
-- `agent-contracts/issue-forms.md` — before filing or editing an issue.
+@.caliper/CONTRACTS.md
