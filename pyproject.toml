@@ -1,5 +1,5 @@
 # The dev tools and the tests of the kit's scripts. Not a package: the kit is shell scripts and template files. The
-# repo's tooling is caliper, installed by version (agent-contracts/core.md E2).
+# repo's tooling is caliper, installed by version (.caliper/contracts/core.md E2).
 [project]
 name = "oss-kit-tools"
 version = "0"
@@ -22,7 +22,7 @@ required-version = ">=0.13.6,<0.14"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-# .githooks/pytest runs the tests under coverage (agent-contracts/gate.md C4). The kit itself is shell, which coverage
+# .githooks/pytest runs the tests under coverage (.caliper/contracts/gate.md C4). The kit itself is shell, which coverage
 # cannot measure, so the source it measures is the tests: the minimum keeps every test running, not skipped.
 [tool.coverage.run]
 source = ["tests"]
