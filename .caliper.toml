@@ -1,5 +1,5 @@
 # The repo's settings for its tooling, caliper (.caliper/contracts/core.md E2); caliper's .caliper.example.toml lists
-# every key: https://github.com/dima-lurie/caliper/blob/main/.caliper.example.toml
+# every key: https://github.com/workbench-agents/caliper/blob/main/.caliper.example.toml
 
 # The facts several pieces of the tooling read.
 [repo]
@@ -18,4 +18,4 @@ unset = []
 
 [caliper]
 # The release of caliper the repo runs on; caliper repo setup writes it.
-version = "0.6.0"
+version = "0.7.0"
