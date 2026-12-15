@@ -9,3 +9,5 @@ Agent contracts are numbered rules with a why, each binding the agent in one are
 The repo's tooling is [caliper](https://github.com/workbench-agents/caliper), at the version `.caliper.toml` pins, run by the caliper plugin (installed from the workbench marketplace) or with `uvx`; `caliper repo setup` writes them into `.caliper/contracts/`, loaded through their index below, and most of `.githooks/` and `.github/`. The kit's own copies of `outsider-forms.yml`, `lock-own-threads.yml` and the Proposal and Bug report forms are kept in place of caliper's, as this repo uses its own kit. The rules:
 
 @.caliper/CONTRACTS.md
+
+The way-of-working rules, how the agent decides with the user, reviews and splits work, come from level (https://github.com/workbench-agents/level): `level repo setup` writes them into `.level/`, pinned in `.level.toml`, and level's plugin loads them into every session and subagent.
