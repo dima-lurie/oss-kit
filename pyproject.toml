@@ -11,7 +11,7 @@ dev = [
     "coverage>=7.18.0",
     "pytest",
     "ruff",
-    "ty>=1.0.0",
+    "ty>=1.4.0",
 ]
 
 [tool.uv]
