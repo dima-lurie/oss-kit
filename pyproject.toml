@@ -11,7 +11,7 @@ dev = [
     "coverage>=7.18.0",
     "pytest",
     "ruff",
-    "ty>=1.0.0",
+    "ty>=1.4.0",
 ]
 
 [tool.uv]
@@ -58,7 +58,7 @@ ignore = [
     "E26",
     # single rules
     "bad-quotes-inline-string",
-    "blind-except",
+    "catch-exception-or-base-exception",
     "complex-structure",
     "datetime-timezone-utc",
     "implicit-namespace-package",
@@ -67,8 +67,8 @@ ignore = [
     "missing-copyright-notice",
     "missing-trailing-comma",
     "private-member-access",
-    "raise-vanilla-args",
-    "raw-string-in-exception",
+    "raise-exception-with-message",
+    "string-literal-in-exception",
     "try-consider-else",
     "unsorted-imports",
     "zip-without-explicit-strict",
