@@ -23,19 +23,24 @@ while [ $# -gt 0 ]; do
     --checks)
       [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] ||
         { echo "--checks needs one check name or more" >&2; exit 2; }
+      # A flag here means the value was left out: taken as a name, it would turn --dry-run into a run.
+      case $2 in --*) echo "--checks needs one check name or more, not the flag $2" >&2; exit 2 ;; esac
       checks=$2; checks_given=1; shift 2 ;;
     --dry-run) dry_run=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 for check in $checks; do
-  case $check in
-    *[[:cntrl:]]*) echo "a check name holds no control character" >&2; exit 2 ;;
-  esac
+  [ -z "$(printf '%s' "$check" | LC_ALL=C tr -cd '\001-\037\177')" ] ||
+    { echo "a check name holds no control character" >&2; exit 2; }
 done
 command -v gh >/dev/null 2>&1 || { echo "gh is not installed: https://cli.github.com" >&2; exit 1; }
 gh repo view "$repo" >/dev/null || { echo "cannot read $repo: is gh logged in, and does the repo exist?" >&2; exit 1; }
 api="repos/$repo"
+# To anyone else GitHub answers "not found", or leaves fields out, for settings that are on.
+if [ -n "$dry_run" ] && [ "$(gh api "$api" --jq .permissions.admin)" != true ]; then
+  echo "cannot read the settings of $repo: gh is not logged in as someone who administers it" >&2; exit 1
+fi
 
 # step <label> <path> <jq> <command>...: runs the command that sets a setting. In a dry run it reads the setting at
 # <path> instead, where <jq> says whether it is set already. "Not found" is how GitHub answers for a setting that is
@@ -93,10 +98,12 @@ label_step bug D73A4A "A bug report from anyone, through the Bug report form"
 # GitHub Actions (integration 15368), so that another app cannot post a passing check under the same name.
 actions=15368
 required=
+names=
 for check in $checks; do
   # A quote or a backslash is escaped, for the JSON and for the jq program below, whose strings are written alike.
   check=$(printf '%s' "$check" | LC_ALL=C sed 's/[\\"]/\\&/g')
   required="$required${required:+,}{\"context\": \"$check\", \"integration_id\": $actions}"
+  names="$names${names:+, }\"$check\""
 done
 checks_rule="{\"type\": \"required_status_checks\", \"parameters\": {
   \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
@@ -110,7 +117,7 @@ id=$(gh api "$api/rulesets?includes_parents=false" --paginate --jq '.[] | select
 if [ -z "$id" ]; then
   printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
     "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}\n' "$rules" |
-    step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" "$api" false \
+    step "the ruleset protect-main on the default branch${names:+, requiring: $names}" "$api" false \
     gh api -X POST "$api/rulesets" --input -
 elif [ -n "$checks_given" ]; then
   # Only the checks change: the rule that requires them is replaced, or added, and every other rule, the bypass list
@@ -120,11 +127,11 @@ elif [ -n "$checks_given" ]; then
     else .rules + [$checks_rule] end)}") || { echo "failed: reading the ruleset protect-main" >&2; exit 1; }
   if [ -n "$dry_run" ]; then
     now=$(gh api "$api/rulesets/$id" --jq '[.rules[] | select(.type == "required_status_checks")
-      | .parameters.required_status_checks[].context] | join(" ")') ||
+      | .parameters.required_status_checks[].context | tojson] | join(", ")') ||
       { echo "failed: reading the ruleset protect-main" >&2; exit 1; }
     printf 'protect-main requires now: %s\n' "${now:-no check}"
   fi
-  printf '%s\n' "$rules" | step "the checks protect-main requires, its other rules kept: $checks" "$api/rulesets/$id" \
+  printf '%s\n' "$rules" | step "the checks protect-main requires, its other rules kept: $names" "$api/rulesets/$id" \
     "([.rules[] | select(.type == \"required_status_checks\") | .parameters.required_status_checks[]
       | {context, integration_id}] | sort) == ([$required] | sort)" \
     gh api -X PUT "$api/rulesets/$id" --input -

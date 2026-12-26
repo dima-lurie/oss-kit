@@ -2,6 +2,7 @@
 apply.sh fills every placeholder of the template into a repo and keeps a file the repo already has, and settings.sh
 sends GitHub the ruleset it should, to a stand-in for gh."""
 
+import copy
 import json
 import re
 import os
@@ -9,6 +10,9 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "bin" / "oss-kit"
@@ -174,7 +178,7 @@ def checks(*names: str) -> list[dict]:
 
 
 def test_settings_refuses_an_empty_or_unsafe_check_before_any_call(tmp_path: Path) -> None:
-    for i, bad in enumerate((["--checks"], ["--checks", " "], ["--checks", "te\x01sts"])):
+    for i, bad in enumerate((["--checks"], ["--checks", " "], ["--checks", "te\x01sts"], ["--checks", "--dry-run"])):
         reply, calls = settings(tmp_path / str(i), *bad)
         assert reply.returncode == 2, bad
         assert calls == [], bad
@@ -198,7 +202,7 @@ def test_settings_creates_protect_main_requiring_checks_from_github_actions(tmp_
         "required_status_checks",
     ]
     assert required_checks(ruleset) == checks("tests", "lint")
-    assert "set: the ruleset protect-main on the default branch, requiring: tests lint" in reply.stdout
+    assert 'set: the ruleset protect-main on the default branch, requiring: "tests", "lint"' in reply.stdout
 
 
 def test_settings_creates_protect_main_with_no_check(tmp_path: Path) -> None:
@@ -225,7 +229,7 @@ def test_settings_escapes_a_check_name_when_it_creates_protect_main(tmp_path: Pa
     assert reply.returncode == 0, reply.stderr
     [(_, _, ruleset)] = ruleset_calls(calls)
     assert required_checks(ruleset) == checks(*AWKWARD)
-    assert f"requiring: {' '.join(AWKWARD)}\n" in reply.stdout
+    assert f"requiring: {', '.join(map(json.dumps, AWKWARD))}\n" in reply.stdout
 
 
 def test_settings_escapes_a_check_name_when_it_changes_protect_main(tmp_path: Path) -> None:
@@ -254,7 +258,7 @@ def test_settings_changes_only_the_checks_of_an_existing_protect_main(tmp_path: 
             },
         ]
     }
-    assert "set: the checks protect-main requires, its other rules kept: tests lint" in reply.stdout
+    assert 'set: the checks protect-main requires, its other rules kept: "tests", "lint"' in reply.stdout
 
 
 def test_settings_adds_checks_to_an_existing_protect_main_that_had_none(tmp_path: Path) -> None:
@@ -281,8 +285,9 @@ def test_settings_stops_when_it_cannot_read_the_rulesets(tmp_path: Path) -> None
 
 
 # What GitHub answers for a repo that has every setting; null is an answer with no body.
-ALL_SET = {
+ALL_SET: dict[str, Any] = {
     "": {
+        "permissions": {"admin": True},
         "allow_squash_merge": True,
         "allow_merge_commit": False,
         "allow_rebase_merge": False,
@@ -302,11 +307,43 @@ ALL_SET = {
 }
 # The same for a repo that has none: the alerts and the labels are missing, so GitHub answers "not found".
 NONE_SET = {
-    "": {"allow_squash_merge": True, "allow_merge_commit": True, "has_wiki": True, "security_and_analysis": None},
+    "": {
+        "permissions": {"admin": True},
+        "allow_squash_merge": True,
+        "allow_merge_commit": True,
+        "has_wiki": True,
+        "security_and_analysis": None,
+    },
     "private-vulnerability-reporting": {"enabled": False},
     "actions/permissions/workflow": {"default_workflow_permissions": "write", "can_approve_pull_request_reviews": True},
     "actions/permissions/fork-pr-contributor-approval": {"approval_policy": "first_time_contributors"},
 }
+
+
+REPO = "squash merges only, branches deleted on merge, wiki off"
+SCANNING = "secret scanning and push protection"
+TOKEN = "workflow token read-only, and it approves no pull request"
+# One field of ALL_SET changed, by its path, and the setting a dry run must then say it would set.
+CHANGED = [
+    ("", "allow_squash_merge", False, REPO),
+    ("", "allow_merge_commit", True, REPO),
+    ("", "allow_rebase_merge", True, REPO),
+    ("", "delete_branch_on_merge", False, REPO),
+    ("", "has_wiki", True, REPO),
+    ("", "security_and_analysis.secret_scanning.status", "disabled", SCANNING),
+    ("", "security_and_analysis.secret_scanning_push_protection.status", "disabled", SCANNING),
+    ("private-vulnerability-reporting", "enabled", False, "private vulnerability reporting"),
+    ("actions/permissions/workflow", "default_workflow_permissions", "write", TOKEN),
+    ("actions/permissions/workflow", "can_approve_pull_request_reviews", True, TOKEN),
+    (
+        "actions/permissions/fork-pr-contributor-approval",
+        "approval_policy",
+        "first_time_contributors",
+        "approval before",
+    ),
+    ("labels/proposal", "color", "000000", "label proposal"),
+    ("labels/bug", "description", "mine", "label bug"),
+]
 
 
 def writes(calls: list[dict]) -> list[list[str]]:
@@ -324,7 +361,7 @@ def test_a_dry_run_says_what_it_would_set_and_writes_nothing(tmp_path: Path) -> 
     assert writes(calls) == []
     lines = reply.stdout.splitlines()
     assert [line.split(":")[0] for line in lines] == ["would set"] * 9 + ["Dry run"]
-    assert lines[8] == "would set: the ruleset protect-main on the default branch, requiring: tests lint"
+    assert lines[8] == 'would set: the ruleset protect-main on the default branch, requiring: "tests", "lint"'
 
 
 def test_a_dry_run_names_the_same_settings_as_a_run(tmp_path: Path) -> None:
@@ -353,8 +390,8 @@ def test_a_dry_run_shows_the_checks_it_would_replace(tmp_path: Path) -> None:
     reply, calls = settings(tmp_path, "--checks", 'te"sts', "--dry-run", rulesets=[HAND_SET], state=ALL_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
-    assert "protect-main requires now: old\n" in reply.stdout
-    assert 'would set: the checks protect-main requires, its other rules kept: te"sts\n' in reply.stdout
+    assert 'protect-main requires now: "old"\n' in reply.stdout
+    assert 'would set: the checks protect-main requires, its other rules kept: "te\\"sts"\n' in reply.stdout
 
 
 def test_a_dry_run_without_checks_keeps_an_existing_protect_main(tmp_path: Path) -> None:
@@ -368,4 +405,36 @@ def test_a_dry_run_stops_when_it_cannot_read_a_setting(tmp_path: Path) -> None:
     reply, calls = settings(tmp_path, "--dry-run", state={**ALL_SET, "vulnerability-alerts": "fail"})
     assert reply.returncode == 1
     assert "failed: reading: Dependabot alerts" in reply.stderr
+    assert writes(calls) == []
+
+
+@pytest.mark.parametrize(("setting", "field", "value", "label"), CHANGED)
+def test_a_dry_run_names_the_one_setting_that_differs(
+    tmp_path: Path, setting: str, field: str, value: object, label: str
+) -> None:
+    state = copy.deepcopy(ALL_SET)
+    *parents, last = field.split(".")
+    holder = state[setting]
+    for parent in parents:
+        holder = holder[parent]
+    holder[last] = value
+    reply, _ = settings(tmp_path, "--dry-run", rulesets=[HAND_SET], state=state)
+    assert reply.returncode == 0, reply.stderr
+    [line] = [line for line in reply.stdout.splitlines() if line.startswith("would set: ")]
+    assert line.startswith(f"would set: {label}")
+
+
+def test_a_dry_run_would_set_a_check_that_any_app_can_pass(tmp_path: Path) -> None:
+    anyone = {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "tests"}]}}
+    ruleset = {**HAND_SET, "rules": [anyone]}
+    reply, _ = settings(tmp_path, "--dry-run", "--checks", "tests", rulesets=[ruleset], state=ALL_SET)
+    assert 'would set: the checks protect-main requires, its other rules kept: "tests"' in reply.stdout
+
+
+def test_a_dry_run_needs_someone_who_administers_the_repo(tmp_path: Path) -> None:
+    state = {**ALL_SET, "": {**ALL_SET[""], "permissions": {"admin": False}}}
+    reply, calls = settings(tmp_path, "--dry-run", state=state)
+    assert reply.returncode == 1
+    assert "administers" in reply.stderr
+    assert not reply.stdout
     assert writes(calls) == []

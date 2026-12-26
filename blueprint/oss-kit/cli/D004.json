@@ -1,7 +1,7 @@
 {
   "id": "D004.01",
   "title": "A dry run compares each setting with what the repo has",
-  "statement": "settings.sh --dry-run reads each setting and says \"would set\" or \"already set\", shows the checks protect-main requires now, and writes nothing. A setting GitHub answers \"not found\" for is not set; any other failed read stops the script with exit status 1.",
-  "why": "A list of every setting would not say which ones change on a repo that has some of them, as Ansible's check mode does. A failed read counted as \"not set\" would report a change that a run might not make. Delegated.",
+  "statement": "settings.sh --dry-run reads each setting, says \"would set\" or \"already set\", shows the checks protect-main requires now, and writes nothing. \"Not found\" means not set; any other failed read stops it with exit status 1, and so does a user who does not administer the repo.",
+  "why": "A list of every setting would not say which ones change on a repo that has some of them, as Ansible's check mode does. A failed read, or one GitHub hides from a user without the rights, would report a change that a run might not make. Delegated.",
   "topic": "interface"
 }
