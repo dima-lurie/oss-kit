@@ -38,15 +38,15 @@ Commit on a branch and open a pull request, as the repo usually works.
 
 After the files are on the default branch, settle which CI jobs main should require:
 
-1. List the jobs in the repo's `.github/workflows/` whose workflow runs on `pull_request` or `pull_request_target`, the ones the kit added included. Name each as its check is named: by the job's `name`, or its id when it has none. A matrix job has one check for each combination, such as `Analyze (python)`, and a job that calls a reusable workflow has checks named `<job> / <job it calls>`. `gh pr checks <number>` on a recent pull request shows the names as GitHub has them.
-2. Say which of them do not run on every pull request. A required check that never runs blocks the merge, so advise against requiring a job whose workflow has:
+1. List the jobs in the repo's `.github/workflows/` whose workflow runs on `pull_request` or `pull_request_target`, the ones the kit added included. Name each as its check is named: by the job's `name`, or its id when it has none. A matrix job has one check for each combination, such as `Analyze (python)`, and a job that calls a reusable workflow has checks named `<job> / <job it calls>`. `gh pr checks <number>` on a recent pull request shows the names as GitHub has them; it also lists checks that are no job, such as `CodeQL`, which `--checks` must not name.
+2. Say which of them do not run on every pull request. A required check that never runs blocks the merge, so advise against requiring a job whose workflow has, under its pull request trigger:
    - `paths` or `paths-ignore`: it runs only when certain files change. Name those files.
    - `branches` or `branches-ignore` that leaves the default branch out.
-   - `types` without `opened` or `synchronize`: it does not run on a new pull request, or on new commits.
+   - `types` that lacks `opened`, or lacks `synchronize`: it does not run on a new pull request, or does not run again on new commits. The kit's own `lock` has only `opened`, so never require it.
 
-   A job skipped by its own `if:` is different: GitHub counts it as passed.
-3. Go through the jobs one by one: say what each checks, and ask whether main should require it. None is a valid answer; then leave out `--checks`.
-4. Put the names the user picked into `--checks`, separated by spaces. A name that holds a space cannot go there, as it would be taken for two checks: have the user add it to `protect-main` in GitHub's web UI (Settings > Rules > Rulesets), with GitHub Actions as its source, after the settings are set. A later run with `--checks` would take it out again.
+   A job skipped by its own `if:` is different: GitHub counts it as passed. That holds only when its workflow runs.
+3. Go through the jobs one by one: say what each checks, and ask whether main should require it. None is a valid answer; then leave out `--checks`. When `protect-main` already requires checks, that keeps them: have the user remove them in GitHub's web UI.
+4. Put the names the user picked into `--checks`, separated by spaces. A name that holds a space cannot go there, as it would be taken for two checks: have the user add it to `protect-main` in GitHub's web UI (Settings > Rules > Rulesets), with GitHub Actions as its source, after the settings are set. When no other name is left, leave out `--checks`. A later run with `--checks` would take it out again.
 
 Then run it with `--dry-run` first: it changes nothing, and says of each setting whether a run would change it. Show the user what would change, then, with their yes, run it without:
 

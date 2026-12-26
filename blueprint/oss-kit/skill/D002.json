@@ -1,0 +1,7 @@
+{
+  "id": "D002.01",
+  "title": "Jobs on pull_request_target are listed too",
+  "statement": "The jobs the skill lists are those whose workflow runs on pull_request or on pull_request_target.",
+  "why": "The checks of both land on the pull request, and main can require either. Delegated.",
+  "of": "D001"
+}

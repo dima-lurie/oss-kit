@@ -1,0 +1,7 @@
+{
+  "id": "D003.01",
+  "title": "A check name with a space is added by hand",
+  "statement": "When the user picks a check whose name holds a space, the skill has them add it to protect-main in GitHub's web UI, not through --checks.",
+  "why": "settings.sh splits --checks on spaces, so the name would become two checks that never run and block every merge. Delegated; it holds until oss-kit issue 46 is done.",
+  "of": "D001"
+}
