@@ -36,9 +36,10 @@ Commit on a branch and open a pull request, as the repo usually works.
 
 ## 4. Set the settings
 
-After the files are on the default branch, with the user's yes:
+After the files are on the default branch, run it with `--dry-run` first: it changes nothing, and says of each setting whether a run would change it. Show the user what would change, then, with their yes, run it without:
 
 ```bash
+oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>" --dry-run
 oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>"
 ```
 
