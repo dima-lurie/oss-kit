@@ -1,0 +1,7 @@
+{
+  "id": "D001.01",
+  "title": "The skill asks about each CI job, by name",
+  "statement": "Before it sets the settings, the skill lists the CI jobs that run on pull requests, by the name of their check, says which run only on some paths, branches or events, and asks about each whether main should require it. None is a valid answer.",
+  "why": "One open question misses jobs the user does not think of. A required check whose workflow is filtered out never reports, so it blocks the merge. Delegated.",
+  "topic": "flow"
+}
