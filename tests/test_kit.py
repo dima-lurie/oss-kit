@@ -188,7 +188,7 @@ def test_settings_refuses_a_bad_name_to_check_before_any_call(tmp_path: Path) ->
     for i, bad in enumerate(([], [""], [" "], ["--dry-run"], ["Analyze\t(python)"], ["tests\nlint"], ["tests\n"])):
         reply, calls = settings(tmp_path / str(i), "--check", *bad)
         assert reply.returncode == 2, bad
-        assert "check" in reply.stderr, bad
+        assert "check name" in reply.stderr, bad
         assert calls == [], bad
 
 
@@ -218,6 +218,13 @@ def test_settings_requires_a_check_whose_name_holds_a_space(tmp_path: Path, rule
     assert required_checks(body) == checks(SPACED[0], "tests", "lint", *SPACED[1:])
 
 
+def test_settings_adds_up_the_checks_of_every_flag(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--checks", "tests", "--checks", "lint")
+    assert reply.returncode == 0, reply.stderr
+    [(_, _, ruleset)] = ruleset_calls(calls)
+    assert required_checks(ruleset) == checks("tests", "lint")
+
+
 def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> None:
     args = ("--checks", "tests", "--check", "Analyze (python)", "--dry-run")
     reply, calls = settings(tmp_path / "new", *args, state=NONE_SET)
@@ -228,6 +235,7 @@ def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> No
     rule = {**HAND_RULES[3], "parameters": {"required_status_checks": checks("Analyze (python)", "tests")}}
     ruleset = {**HAND_SET, "rules": [*HAND_RULES[:3], rule]}
     reply, _ = settings(tmp_path / "set", *args, rulesets=[ruleset], state=ALL_SET)
+    assert reply.returncode == 0, reply.stderr
     assert 'protect-main requires now: "Analyze (python)", "tests"\n' in reply.stdout
     assert (
         'already set: the checks protect-main requires, its other rules kept: "tests", "Analyze (python)"\n'
