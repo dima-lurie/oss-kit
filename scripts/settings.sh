@@ -4,67 +4,98 @@
 # sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
 # --checks sets the checks it requires and keeps the rest of it, and a run without --checks leaves it as it is.
 #
-#   scripts/settings.sh <owner>/<repo> [--checks "tests lint"]
+#   scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--dry-run]
 #
 # --checks names the status checks main requires, the names of your CI jobs, which run on GitHub Actions: a check
 # counts only when GitHub Actions posts it, so no other app can pass it. With none, main requires a pull request
 # but no check.
+#
+# --dry-run reads what the repo has now and says of each setting whether a run would change it, and changes nothing.
 set -euf
 
-[ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--dry-run]" >&2; exit 2; }
 repo=$1; shift
 checks=
 checks_given=
+dry_run=
 while [ $# -gt 0 ]; do
   case $1 in
     --checks)
       [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] ||
         { echo "--checks needs one check name or more" >&2; exit 2; }
       checks=$2; checks_given=1; shift 2 ;;
+    --dry-run) dry_run=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 for check in $checks; do
   case $check in
-    *[\"\\]*) printf 'a check name holds no quote or backslash: %s\n' "$check" >&2; exit 2 ;;
+    *[[:cntrl:]]*) echo "a check name holds no control character" >&2; exit 2 ;;
   esac
 done
 command -v gh >/dev/null 2>&1 || { echo "gh is not installed: https://cli.github.com" >&2; exit 1; }
 gh repo view "$repo" >/dev/null || { echo "cannot read $repo: is gh logged in, and does the repo exist?" >&2; exit 1; }
 api="repos/$repo"
 
+# step <label> <path> <jq> <command>...: runs the command that sets a setting. In a dry run it reads the setting at
+# <path> instead, where <jq> says whether it is set already. "Not found" is how GitHub answers for a setting that is
+# off or a label that is missing; any other failure to read stops the script. The label goes through printf, as echo
+# would expand a backslash in it.
 step() {
-  label=$1; shift
-  if "$@" >/dev/null 2>&1; then echo "set: $label"; else echo "failed: $label" >&2; exit 1; fi
+  label=$1; path=$2; is_set=$3; shift 3
+  if [ -z "$dry_run" ]; then
+    if "$@" >/dev/null 2>&1; then printf 'set: %s\n' "$label"; else printf 'failed: %s\n' "$label" >&2; exit 1; fi
+  elif now=$(gh api "$path" --jq "$is_set" 2>&1); then
+    case $now in
+      *false*) printf 'would set: %s\n' "$label" ;;
+      *) printf 'already set: %s\n' "$label" ;;
+    esac
+  else
+    case $now in
+      *"(HTTP 404)"*) printf 'would set: %s\n' "$label" ;;
+      *) printf 'failed: reading: %s\n' "$label" >&2; exit 1 ;;
+    esac
+  fi
 }
 
 # Merging: squash only, so main reads one commit per PR; branches go when merged; no wiki to keep in step.
-step "squash merges only, branches deleted on merge, wiki off" \
+step "squash merges only, branches deleted on merge, wiki off" "$api" \
+  '.allow_squash_merge == true and .allow_merge_commit == false and .allow_rebase_merge == false
+    and .delete_branch_on_merge == true and .has_wiki == false' \
   gh repo edit "$repo" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
   --delete-branch-on-merge --enable-wiki=false
 # Security features GitHub offers free on a public repo.
-step "secret scanning and push protection" \
+step "secret scanning and push protection" "$api" \
+  '.security_and_analysis | .secret_scanning.status == "enabled" and .secret_scanning_push_protection.status == "enabled"' \
   gh api -X PATCH "$api" -f 'security_and_analysis[secret_scanning][status]=enabled' \
   -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
-step "private vulnerability reporting (SECURITY.md points at it)" gh api -X PUT "$api/private-vulnerability-reporting"
-step "Dependabot alerts" gh api -X PUT "$api/vulnerability-alerts"
+step "private vulnerability reporting (SECURITY.md points at it)" "$api/private-vulnerability-reporting" .enabled \
+  gh api -X PUT "$api/private-vulnerability-reporting"
+# GitHub answers with no body when the alerts are on, and with "not found" when they are off.
+step "Dependabot alerts" "$api/vulnerability-alerts" . gh api -X PUT "$api/vulnerability-alerts"
 # Workflows: a read-only token by default, and no run of an outside contributor's PR without a maintainer's approval.
-step "workflow token read-only, and it approves no pull request" \
+step "workflow token read-only, and it approves no pull request" "$api/actions/permissions/workflow" \
+  '.default_workflow_permissions == "read" and .can_approve_pull_request_reviews == false' \
   gh api -X PUT "$api/actions/permissions/workflow" -f default_workflow_permissions=read \
   -F can_approve_pull_request_reviews=false
-step "approval before any outside contributor's workflow runs" \
+step "approval before any outside contributor's workflow runs" "$api/actions/permissions/fork-pr-contributor-approval" \
+  '.approval_policy == "all_external_contributors"' \
   gh api -X PUT "$api/actions/permissions/fork-pr-contributor-approval" -f approval_policy=all_external_contributors
 # The labels the open issue forms set, which outsider-forms.yml reads.
-step "label proposal" gh label create proposal --repo "$repo" --color C5DEF5 --force \
-  --description "A proposal from anyone, through the Proposal form"
-step "label bug" gh label create bug --repo "$repo" --color D73A4A --force \
-  --description "A bug report from anyone, through the Bug report form"
+label_step() {
+  step "label $1" "$api/labels/$1" "(.color | ascii_upcase) == \"$2\" and .description == \"$3\"" \
+    gh label create "$1" --repo "$repo" --color "$2" --force --description "$3"
+}
+label_step proposal C5DEF5 "A proposal from anyone, through the Proposal form"
+label_step bug D73A4A "A bug report from anyone, through the Bug report form"
 
 # main: changed only through a pull request, never deleted or force-pushed, and with the checks named, each posted by
 # GitHub Actions (integration 15368), so that another app cannot post a passing check under the same name.
 actions=15368
 required=
 for check in $checks; do
+  # A quote or a backslash is escaped, for the JSON and for the jq program below, whose strings are written alike.
+  check=$(printf '%s' "$check" | LC_ALL=C sed 's/[\\"]/\\&/g')
   required="$required${required:+,}{\"context\": \"$check\", \"integration_id\": $actions}"
 done
 checks_rule="{\"type\": \"required_status_checks\", \"parameters\": {
@@ -79,7 +110,7 @@ id=$(gh api "$api/rulesets?includes_parents=false" --paginate --jq '.[] | select
 if [ -z "$id" ]; then
   printf '{"name": "protect-main", "target": "branch", "enforcement": "active",
     "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}\n' "$rules" |
-    step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" \
+    step "the ruleset protect-main on the default branch${checks:+, requiring: $checks}" "$api" false \
     gh api -X POST "$api/rulesets" --input -
 elif [ -n "$checks_given" ]; then
   # Only the checks change: the rule that requires them is replaced, or added, and every other rule, the bypass list
@@ -87,12 +118,24 @@ elif [ -n "$checks_given" ]; then
   rules=$(gh api "$api/rulesets/$id" --jq "{rules: (if any(.rules[]; .type == \"required_status_checks\")
     then .rules | map(if .type == \"required_status_checks\" then .parameters.required_status_checks = [$required] else . end)
     else .rules + [$checks_rule] end)}") || { echo "failed: reading the ruleset protect-main" >&2; exit 1; }
-  printf '%s\n' "$rules" | step "the checks protect-main requires, its other rules kept: $checks" \
+  if [ -n "$dry_run" ]; then
+    now=$(gh api "$api/rulesets/$id" --jq '[.rules[] | select(.type == "required_status_checks")
+      | .parameters.required_status_checks[].context] | join(" ")') ||
+      { echo "failed: reading the ruleset protect-main" >&2; exit 1; }
+    printf 'protect-main requires now: %s\n' "${now:-no check}"
+  fi
+  printf '%s\n' "$rules" | step "the checks protect-main requires, its other rules kept: $checks" "$api/rulesets/$id" \
+    "([.rules[] | select(.type == \"required_status_checks\") | .parameters.required_status_checks[]
+      | {context, integration_id}] | sort) == ([$required] | sort)" \
     gh api -X PUT "$api/rulesets/$id" --input -
 else
   echo "kept: the ruleset protect-main, which exists, as it is; --checks would set the checks it requires"
 fi
 
+if [ -n "$dry_run" ]; then
+  echo "Dry run: nothing was changed."
+  exit 0
+fi
 cat <<EOF
 
 Done. Left to do by hand, as GitHub offers no API for them:

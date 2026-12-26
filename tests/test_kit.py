@@ -18,16 +18,27 @@ ACTIONS = 15368
 
 # A stand-in for gh. It logs each call, with what it read on standard input. It answers the lookup of the repo's own
 # rulesets, which must page through them, and the read of one ruleset, from the rulesets the test gives in
-# GH_RULESETS, running --jq through jq as gh would; any other read of the rulesets fails, and so does every call when
-# GH_RULESETS is "fail". The tests of settings.sh need jq on the PATH.
+# GH_RULESETS, running --jq through jq as gh would (-r); any other read of them fails, and so does every call when
+# GH_RULESETS is "fail". It answers the read of another setting from GH_STATE, by the end of its path: "not found" when
+# the test gives none, a server error when it gives "fail", no body when it gives null. The tests of settings.sh need jq
+# on the PATH.
 FAKE_GH = """\
 import json, os, subprocess, sys
 args = sys.argv[1:]
 stdin = sys.stdin.read() if "--input" in args else None
 with open(os.environ["GH_LOG"], "a") as log:
     log.write(json.dumps({"args": args, "stdin": stdin}) + "\\n")
-if args[0] != "api" or "-X" in args or "/rulesets" not in args[1]:
+if args[0] != "api" or "-X" in args:
     sys.exit(0)
+if "/rulesets" not in args[1]:
+    state = json.loads(os.environ["GH_STATE"])
+    setting = args[1].removeprefix("repos/o/r").removeprefix("/")
+    if state.get(setting, "fail") == "fail":
+        sys.exit("gh: Server Error (HTTP 500)" if setting in state else "gh: Not Found (HTTP 404)")
+    if state[setting] is None:
+        sys.exit(0)
+    jq = args[args.index("--jq") + 1]
+    sys.exit(subprocess.run(["jq", "-rc", jq], input=json.dumps(state[setting]), text=True, check=False).returncode)
 if os.environ["GH_RULESETS"] == "fail":
     sys.exit(1)
 rulesets = json.loads(os.environ["GH_RULESETS"])
@@ -38,7 +49,7 @@ else:
     if answer is None:
         sys.exit(1)
 jq = args[args.index("--jq") + 1]
-sys.exit(subprocess.run(["jq", "-c", jq], input=json.dumps(answer), text=True, check=False).returncode)
+sys.exit(subprocess.run(["jq", "-rc", jq], input=json.dumps(answer), text=True, check=False).returncode)
 """
 SCRIPTS = [*sorted((ROOT / "scripts").glob("*.sh")), KIT]
 
@@ -48,7 +59,7 @@ def run(*args: str | Path, env: dict[str, str] | None = None) -> subprocess.Comp
 
 
 def settings(
-    tmp_path: Path, *args: str, rulesets: Sequence[dict] | str = ()
+    tmp_path: Path, *args: str, rulesets: Sequence[dict] | str = (), state: dict | None = None
 ) -> tuple[subprocess.CompletedProcess[str], list[dict]]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(parents=True)
@@ -62,6 +73,7 @@ def settings(
         "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
         "GH_LOG": str(log),
         "GH_RULESETS": rulesets if isinstance(rulesets, str) else json.dumps(list(rulesets)),
+        "GH_STATE": json.dumps(state or {}),
     }
     reply = run("sh", SETTINGS, "o/r", *args, env=env)
     return reply, [json.loads(line) for line in log.read_text().splitlines()]
@@ -162,7 +174,7 @@ def checks(*names: str) -> list[dict]:
 
 
 def test_settings_refuses_an_empty_or_unsafe_check_before_any_call(tmp_path: Path) -> None:
-    for i, bad in enumerate((["--checks"], ["--checks", " "], ["--checks", 'te"sts'], ["--checks", "te\\sts"])):
+    for i, bad in enumerate((["--checks"], ["--checks", " "], ["--checks", "te\x01sts"])):
         reply, calls = settings(tmp_path / str(i), *bad)
         assert reply.returncode == 2, bad
         assert calls == [], bad
@@ -202,6 +214,26 @@ def test_settings_takes_a_check_name_as_written_not_as_a_file_pattern(tmp_path: 
     assert reply.returncode == 0, reply.stderr
     [(_, _, ruleset)] = ruleset_calls(calls)
     assert required_checks(ruleset) == checks("*")
+
+
+# Names that break JSON, or a jq program, when they are not escaped; \\( opens an expression in a jq string.
+AWKWARD = ['te"sts', "te\\sts", "\\(env)", "\\t"]
+
+
+def test_settings_escapes_a_check_name_when_it_creates_protect_main(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--checks", " ".join(AWKWARD))
+    assert reply.returncode == 0, reply.stderr
+    [(_, _, ruleset)] = ruleset_calls(calls)
+    assert required_checks(ruleset) == checks(*AWKWARD)
+    assert f"requiring: {' '.join(AWKWARD)}\n" in reply.stdout
+
+
+def test_settings_escapes_a_check_name_when_it_changes_protect_main(tmp_path: Path) -> None:
+    for i, ruleset in enumerate((HAND_SET, {**HAND_SET, "rules": HAND_RULES[:3]})):
+        reply, calls = settings(tmp_path / str(i), "--checks", " ".join(AWKWARD), rulesets=[ruleset])
+        assert reply.returncode == 0, reply.stderr
+        [(_, _, body)] = ruleset_calls(calls)
+        assert required_checks(body) == checks(*AWKWARD)
 
 
 def test_settings_changes_only_the_checks_of_an_existing_protect_main(tmp_path: Path) -> None:
@@ -246,3 +278,94 @@ def test_settings_stops_when_it_cannot_read_the_rulesets(tmp_path: Path) -> None
     assert reply.returncode == 1
     assert "failed: reading the repo's rulesets" in reply.stderr
     assert ruleset_calls(calls) == []
+
+
+# What GitHub answers for a repo that has every setting; null is an answer with no body.
+ALL_SET = {
+    "": {
+        "allow_squash_merge": True,
+        "allow_merge_commit": False,
+        "allow_rebase_merge": False,
+        "delete_branch_on_merge": True,
+        "has_wiki": False,
+        "security_and_analysis": {
+            "secret_scanning": {"status": "enabled"},
+            "secret_scanning_push_protection": {"status": "enabled"},
+        },
+    },
+    "private-vulnerability-reporting": {"enabled": True},
+    "vulnerability-alerts": None,
+    "actions/permissions/workflow": {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": False},
+    "actions/permissions/fork-pr-contributor-approval": {"approval_policy": "all_external_contributors"},
+    "labels/proposal": {"color": "c5def5", "description": "A proposal from anyone, through the Proposal form"},
+    "labels/bug": {"color": "d73a4a", "description": "A bug report from anyone, through the Bug report form"},
+}
+# The same for a repo that has none: the alerts and the labels are missing, so GitHub answers "not found".
+NONE_SET = {
+    "": {"allow_squash_merge": True, "allow_merge_commit": True, "has_wiki": True, "security_and_analysis": None},
+    "private-vulnerability-reporting": {"enabled": False},
+    "actions/permissions/workflow": {"default_workflow_permissions": "write", "can_approve_pull_request_reviews": True},
+    "actions/permissions/fork-pr-contributor-approval": {"approval_policy": "first_time_contributors"},
+}
+
+
+def writes(calls: list[dict]) -> list[list[str]]:
+    """Every call but the two kinds that only read: `gh repo view`, and `gh api` with no method and no field."""
+    reads = (["repo", "view"], ["api"])
+    flags = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
+    return [
+        c["args"] for c in calls if (c["args"][:2] not in reads and c["args"][:1] not in reads) or flags & {*c["args"]}
+    ]
+
+
+def test_a_dry_run_says_what_it_would_set_and_writes_nothing(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--dry-run", "--checks", "tests lint", state=NONE_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert writes(calls) == []
+    lines = reply.stdout.splitlines()
+    assert [line.split(":")[0] for line in lines] == ["would set"] * 9 + ["Dry run"]
+    assert lines[8] == "would set: the ruleset protect-main on the default branch, requiring: tests lint"
+
+
+def test_a_dry_run_names_the_same_settings_as_a_run(tmp_path: Path) -> None:
+    dry, _ = settings(tmp_path / "dry", "--dry-run", state=NONE_SET)
+    real, calls = settings(tmp_path / "real")
+    assert len(writes(calls)) == 9
+    assert [line.removeprefix("would ") for line in dry.stdout.splitlines()[:9]] == real.stdout.splitlines()[:9]
+
+
+def test_a_dry_run_says_what_is_set_already(tmp_path: Path) -> None:
+    ruleset = {
+        **HAND_SET,
+        "rules": [
+            *HAND_RULES[:3],
+            {**HAND_RULES[3], "parameters": {"required_status_checks": checks("lint", "tests")}},
+        ],
+    }
+    reply, calls = settings(tmp_path, "--checks", "tests lint", "--dry-run", rulesets=[ruleset], state=ALL_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert writes(calls) == []
+    assert "would set" not in reply.stdout
+    assert reply.stdout.count("already set: ") == 9
+
+
+def test_a_dry_run_shows_the_checks_it_would_replace(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--checks", 'te"sts', "--dry-run", rulesets=[HAND_SET], state=ALL_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert writes(calls) == []
+    assert "protect-main requires now: old\n" in reply.stdout
+    assert 'would set: the checks protect-main requires, its other rules kept: te"sts\n' in reply.stdout
+
+
+def test_a_dry_run_without_checks_keeps_an_existing_protect_main(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--dry-run", rulesets=[HAND_SET], state=ALL_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert writes(calls) == []
+    assert "kept: the ruleset protect-main" in reply.stdout
+
+
+def test_a_dry_run_stops_when_it_cannot_read_a_setting(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--dry-run", state={**ALL_SET, "vulnerability-alerts": "fail"})
+    assert reply.returncode == 1
+    assert "failed: reading: Dependabot alerts" in reply.stderr
+    assert writes(calls) == []
