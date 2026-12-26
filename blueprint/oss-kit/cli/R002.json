@@ -1,0 +1,7 @@
+{
+  "id": "R002.01",
+  "title": "Another separator or quotes inside --checks",
+  "statement": "Let --checks itself hold a name with a space, by separating names with commas, by quotes inside the value, or by taking one name each time it is given.",
+  "why": "A matrix job of two dimensions has a comma in its name, and quotes inside the value have to be quoted again for the shell. One name each time would turn \"tests lint\", valid until now, into one check that never runs.",
+  "of": "D005"
+}

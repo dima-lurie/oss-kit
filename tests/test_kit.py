@@ -184,6 +184,65 @@ def test_settings_refuses_an_empty_or_unsafe_check_before_any_call(tmp_path: Pat
         assert calls == [], bad
 
 
+def test_settings_refuses_a_bad_name_to_check_before_any_call(tmp_path: Path) -> None:
+    for i, bad in enumerate(([], [""], [" "], ["--dry-run"], ["Analyze\t(python)"], ["tests\nlint"], ["tests\n"])):
+        reply, calls = settings(tmp_path / str(i), "--check", *bad)
+        assert reply.returncode == 2, bad
+        assert "check name" in reply.stderr, bad
+        assert calls == [], bad
+
+
+@pytest.mark.parametrize("name", ["Analyze (python)", "tests (3.12, ubuntu-latest)", "build / test"])
+def test_settings_refuses_to_split_a_name_github_writes_with_a_space(tmp_path: Path, name: str) -> None:
+    reply, calls = settings(tmp_path, "--checks", f"lint {name}")
+    assert reply.returncode == 2
+    assert "--check " in reply.stderr
+    assert calls == []
+
+
+# A matrix job, one of two dimensions, a called workflow's job, two spaces in a row, and a name that needs escaping.
+SPACED = ["Analyze (python)", "tests (3.12, ubuntu-latest)", "build / test", "two  spaces", 'a "b" \\(env) *']
+
+
+@pytest.mark.parametrize("rulesets", [[], [HAND_SET]])
+def test_settings_requires_a_check_whose_name_holds_a_space(tmp_path: Path, rulesets: list[dict]) -> None:
+    reply, calls = settings(tmp_path / "alone", "--check", SPACED[0], rulesets=rulesets)
+    assert reply.returncode == 0, reply.stderr
+    [(_, _, body)] = ruleset_calls(calls)
+    assert required_checks(body) == checks(SPACED[0])
+
+    flags = [arg for name in SPACED for arg in ("--check", name)]
+    reply, calls = settings(tmp_path / "beside", *flags[:2], "--checks", "tests lint", *flags[2:], rulesets=rulesets)
+    assert reply.returncode == 0, reply.stderr
+    [(_, _, body)] = ruleset_calls(calls)
+    assert required_checks(body) == checks(SPACED[0], "tests", "lint", *SPACED[1:])
+
+
+def test_settings_adds_up_the_checks_of_every_flag(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--checks", "tests", "--checks", "lint")
+    assert reply.returncode == 0, reply.stderr
+    [(_, _, ruleset)] = ruleset_calls(calls)
+    assert required_checks(ruleset) == checks("tests", "lint")
+
+
+def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> None:
+    args = ("--checks", "tests", "--check", "Analyze (python)", "--dry-run")
+    reply, calls = settings(tmp_path / "new", *args, state=NONE_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert writes(calls) == []
+    assert 'on the default branch, requiring: "tests", "Analyze (python)"\n' in reply.stdout
+
+    rule = {**HAND_RULES[3], "parameters": {"required_status_checks": checks("Analyze (python)", "tests")}}
+    ruleset = {**HAND_SET, "rules": [*HAND_RULES[:3], rule]}
+    reply, _ = settings(tmp_path / "set", *args, rulesets=[ruleset], state=ALL_SET)
+    assert reply.returncode == 0, reply.stderr
+    assert 'protect-main requires now: "Analyze (python)", "tests"\n' in reply.stdout
+    assert (
+        'already set: the checks protect-main requires, its other rules kept: "tests", "Analyze (python)"\n'
+        in reply.stdout
+    )
+
+
 def test_settings_creates_protect_main_requiring_checks_from_github_actions(tmp_path: Path) -> None:
     reply, calls = settings(tmp_path, "--checks", "tests lint", rulesets=[{"id": 1, "name": "other", "rules": []}])
     assert reply.returncode == 0, reply.stderr

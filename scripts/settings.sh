@@ -2,37 +2,54 @@
 # Sets a GitHub repo's settings for an open-source project, through the GitHub CLI (gh, logged in as someone who
 # administers the repo). Each step says what it set; a step that fails stops it, saying which. Running it again
 # sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
-# --checks sets the checks it requires and keeps the rest of it, and a run without --checks leaves it as it is.
+# --checks or --check sets the checks it requires and keeps the rest of it, and a run without leaves it as it is.
 #
-#   scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--dry-run]
+#   scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--check "Analyze (python)"]... [--dry-run]
 #
-# --checks names the status checks main requires, the names of your CI jobs, which run on GitHub Actions: a check
+# --checks names the status checks main requires, separated by spaces; --check names one, which may hold spaces, and
+# can be given again for each. They add up. The names are those of your CI jobs, which run on GitHub Actions: a check
 # counts only when GitHub Actions posts it, so no other app can pass it. With none, main requires a pull request
 # but no check.
 #
 # --dry-run reads what the repo has now and says of each setting whether a run would change it, and changes nothing.
 set -euf
 
-[ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--dry-run]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
 repo=$1; shift
-checks=
-checks_given=
+newline='
+'
+checks=  # one name a line, as a name can hold a space but no control character
 dry_run=
+# add_check <name>: adds a check to require. The x keeps a newline at the end of the name, which $(...) would drop.
+add_check() {
+  [ "$(printf '%s' "$1" | LC_ALL=C tr -cd '\001-\037\177'; echo x)" = x ] ||
+    { echo "a check name holds no control character" >&2; exit 2; }
+  checks="$checks${checks:+$newline}$1"
+}
 while [ $# -gt 0 ]; do
   case $1 in
-    --checks)
-      [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] ||
-        { echo "--checks needs one check name or more" >&2; exit 2; }
+    --checks|--check)
+      case $1 in --checks) needs="--checks needs one check name or more" ;; *) needs="--check needs a check name" ;; esac
+      [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] || { echo "$needs" >&2; exit 2; }
       # A flag here means the value was left out: taken as a name, it would turn --dry-run into a run.
-      case $2 in --*) echo "--checks needs one check name or more, not the flag $2" >&2; exit 2 ;; esac
-      checks=$2; checks_given=1; shift 2 ;;
+      case $2 in --*) echo "$needs, not the flag $2" >&2; exit 2 ;; esac
+      if [ "$1" = --check ]; then
+        add_check "$2"
+      else
+        for check in $2; do
+          # GitHub names a matrix job "Analyze (python)" and a called workflow's job "build / test". Taken apart, such
+          # a name would require checks that never run, which blocks every merge.
+          case $check in
+            "("*|/) echo "--checks takes names without spaces; give one that holds a space to --check, as in --check \"Analyze (python)\"" >&2
+              exit 2 ;;
+          esac
+          add_check "$check"
+        done
+      fi
+      shift 2 ;;
     --dry-run) dry_run=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
-done
-for check in $checks; do
-  [ -z "$(printf '%s' "$check" | LC_ALL=C tr -cd '\001-\037\177')" ] ||
-    { echo "a check name holds no control character" >&2; exit 2; }
 done
 command -v gh >/dev/null 2>&1 || { echo "gh is not installed: https://cli.github.com" >&2; exit 1; }
 gh repo view "$repo" >/dev/null || { echo "cannot read $repo: is gh logged in, and does the repo exist?" >&2; exit 1; }
@@ -99,12 +116,14 @@ label_step bug D73A4A "A bug report from anyone, through the Bug report form"
 actions=15368
 required=
 names=
+IFS=$newline
 for check in $checks; do
   # A quote or a backslash is escaped, for the JSON and for the jq program below, whose strings are written alike.
   check=$(printf '%s' "$check" | LC_ALL=C sed 's/[\\"]/\\&/g')
   required="$required${required:+,}{\"context\": \"$check\", \"integration_id\": $actions}"
   names="$names${names:+, }\"$check\""
 done
+unset IFS
 checks_rule="{\"type\": \"required_status_checks\", \"parameters\": {
   \"strict_required_status_checks_policy\": false, \"required_status_checks\": [$required]}}"
 rules='{"type": "deletion"}, {"type": "non_fast_forward"},
@@ -119,7 +138,7 @@ if [ -z "$id" ]; then
     "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}, "rules": [%s]}\n' "$rules" |
     step "the ruleset protect-main on the default branch${names:+, requiring: $names}" "$api" false \
     gh api -X POST "$api/rulesets" --input -
-elif [ -n "$checks_given" ]; then
+elif [ -n "$checks" ]; then
   # Only the checks change: the rule that requires them is replaced, or added, and every other rule, the bypass list
   # and the enforcement stay as they are, so a re-run never undoes what was set on the ruleset by hand.
   rules=$(gh api "$api/rulesets/$id" --jq "{rules: (if any(.rules[]; .type == \"required_status_checks\")
@@ -136,7 +155,7 @@ elif [ -n "$checks_given" ]; then
       | {context, integration_id}] | sort) == ([$required] | sort)" \
     gh api -X PUT "$api/rulesets/$id" --input -
 else
-  echo "kept: the ruleset protect-main, which exists, as it is; --checks would set the checks it requires"
+  echo "kept: the ruleset protect-main, which exists, as it is; --checks or --check would set the checks it requires"
 fi
 
 if [ -n "$dry_run" ]; then
