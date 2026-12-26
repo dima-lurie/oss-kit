@@ -36,14 +36,26 @@ Commit on a branch and open a pull request, as the repo usually works.
 
 ## 4. Set the settings
 
-After the files are on the default branch, run it with `--dry-run` first: it changes nothing, and says of each setting whether a run would change it. Show the user what would change, then, with their yes, run it without:
+After the files are on the default branch, settle which CI jobs main should require:
+
+1. List the jobs in the repo's `.github/workflows/` whose workflow runs on `pull_request` or `pull_request_target`, the ones the kit added included. Name each as its check is named: by the job's `name`, or its id when it has none. A matrix job has one check for each combination, such as `Analyze (python)`, and a job that calls a reusable workflow has checks named `<job> / <job it calls>`. `gh pr checks <number>` on a recent pull request shows the names as GitHub has them.
+2. Say which of them do not run on every pull request. A required check that never runs blocks the merge, so advise against requiring a job whose workflow has:
+   - `paths` or `paths-ignore`: it runs only when certain files change. Name those files.
+   - `branches` or `branches-ignore` that leaves the default branch out.
+   - `types` without `opened` or `synchronize`: it does not run on a new pull request, or on new commits.
+
+   A job skipped by its own `if:` is different: GitHub counts it as passed.
+3. Go through the jobs one by one: say what each checks, and ask whether main should require it. None is a valid answer; then leave out `--checks`.
+4. Put the names the user picked into `--checks`, separated by spaces. A name that holds a space cannot go there, as it would be taken for two checks: have the user add it to `protect-main` in GitHub's web UI (Settings > Rules > Rulesets), with GitHub Actions as its source, after the settings are set. A later run with `--checks` would take it out again.
+
+Then run it with `--dry-run` first: it changes nothing, and says of each setting whether a run would change it. Show the user what would change, then, with their yes, run it without:
 
 ```bash
 oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>" --dry-run
 oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>"
 ```
 
-It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. Ask which CI job names main should require; none is a valid answer. They must be GitHub Actions jobs: the ruleset takes a check only when GitHub Actions posts it. When `protect-main` already exists, a run with `--checks` changes only the checks it requires and keeps the rest of it, and a run without leaves it alone.
+It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. The checks must be GitHub Actions jobs: the ruleset takes a check only when GitHub Actions posts it. When `protect-main` already exists, a run with `--checks` changes only the checks it requires and keeps the rest of it, and a run without leaves it alone.
 
 ## 5. Before the repo goes public
 
