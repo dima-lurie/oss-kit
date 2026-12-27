@@ -1,0 +1,7 @@
+{
+  "id": "D001.01",
+  "title": "Users get the latest release, never main",
+  "statement": "oss-kit's own marketplace, read from main, installs the plugin from the branch release, and the README's steps by hand clone that branch too.",
+  "why": "Main holds changes no release has gathered, and release moves only when a release is published, so both ways give one tested version. The sister plugins are installed the same way. Delegated.",
+  "topic": "conventions"
+}
