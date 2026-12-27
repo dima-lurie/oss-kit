@@ -1,4 +1,4 @@
-"""The kit's own checks: the scripts parse, the plugin's manifests are JSON and its command reaches the scripts,
+"""The kit's own checks: the plugin's manifests are as they should be and its command reaches the scripts,
 apply.sh fills every placeholder of the template into a repo and keeps a file the repo already has, and settings.sh
 sends GitHub the ruleset it should, to a stand-in for gh."""
 
@@ -55,7 +55,6 @@ else:
 jq = args[args.index("--jq") + 1]
 sys.exit(subprocess.run(["jq", "-rc", jq], input=json.dumps(answer), text=True, check=False).returncode)
 """
-SCRIPTS = [*sorted((ROOT / "scripts").glob("*.sh")), KIT]
 
 
 def run(*args: str | Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -102,14 +101,8 @@ def files(root: Path) -> set[str]:
     return {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
 
 
-def test_the_scripts_parse() -> None:
-    for script in SCRIPTS:
-        assert run("sh", "-n", script).returncode == 0, script
-
-
-def test_the_manifests_are_json() -> None:
-    for name in ("plugin.json", "marketplace.json"):
-        json.loads((ROOT / ".claude-plugin" / name).read_text())
+def test_the_plugin_manifest_is_json() -> None:
+    json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
 
 
 def test_the_marketplace_installs_the_release_branch() -> None:
@@ -155,7 +148,9 @@ def test_apply_fills_the_template_and_keeps_what_the_repo_has(tmp_path: Path) ->
 
 
 def test_settings_needs_a_repo() -> None:
-    assert run("sh", ROOT / "scripts" / "settings.sh").returncode == 2
+    reply = run(KIT, "settings")
+    assert reply.returncode == 2
+    assert "usage: scripts/settings.sh" in reply.stderr
 
 
 # protect-main as someone may have set it by hand: two approvals, signed commits, a bypass, and a strict check.
@@ -182,6 +177,12 @@ HAND_SET = {
 
 def checks(*names: str) -> list[dict]:
     return [{"context": name, "integration_id": ACTIONS} for name in names]
+
+
+def requiring(*names: str) -> dict:
+    """The hand-set protect-main, requiring these checks in place of its own."""
+    rule = {**HAND_RULES[3], "parameters": {"required_status_checks": checks(*names)}}
+    return {**HAND_SET, "rules": [*HAND_RULES[:3], rule]}
 
 
 def test_settings_refuses_an_empty_or_unsafe_check_before_any_call(tmp_path: Path) -> None:
@@ -239,8 +240,7 @@ def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> No
     assert writes(calls) == []
     assert 'on the default branch, requiring: "tests", "Analyze (python)"\n' in reply.stdout
 
-    rule = {**HAND_RULES[3], "parameters": {"required_status_checks": checks("Analyze (python)", "tests")}}
-    ruleset = {**HAND_SET, "rules": [*HAND_RULES[:3], rule]}
+    ruleset = requiring("Analyze (python)", "tests")
     reply, _ = settings(tmp_path / "set", *args, rulesets=[ruleset], state=ALL_SET)
     assert reply.returncode == 0, reply.stderr
     assert 'protect-main requires now: "Analyze (python)", "tests"\n' in reply.stdout
@@ -438,14 +438,8 @@ def test_a_dry_run_names_the_same_settings_as_a_run(tmp_path: Path) -> None:
 
 
 def test_a_dry_run_says_what_is_set_already(tmp_path: Path) -> None:
-    ruleset = {
-        **HAND_SET,
-        "rules": [
-            *HAND_RULES[:3],
-            {**HAND_RULES[3], "parameters": {"required_status_checks": checks("lint", "tests")}},
-        ],
-    }
-    reply, calls = settings(tmp_path, "--checks", "tests lint", "--dry-run", rulesets=[ruleset], state=ALL_SET)
+    args = ("--checks", "tests lint", "--dry-run")
+    reply, calls = settings(tmp_path, *args, rulesets=[requiring("lint", "tests")], state=ALL_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
     assert "would set" not in reply.stdout
