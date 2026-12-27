@@ -112,6 +112,13 @@ def test_the_manifests_are_json() -> None:
         json.loads((ROOT / ".claude-plugin" / name).read_text())
 
 
+def test_the_marketplace_installs_the_release_branch() -> None:
+    marketplace = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
+    assert [p["source"] for p in marketplace["plugins"]] == [
+        {"source": "github", "repo": "dima-lurie/oss-kit", "ref": "release"}
+    ]
+
+
 def test_the_command_reaches_the_template() -> None:
     reply = run(KIT, "template")
     assert reply.returncode == 0
