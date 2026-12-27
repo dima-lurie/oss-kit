@@ -38,7 +38,7 @@ Every action in the workflows is pinned to a commit, and every job holds only th
 
 ## Use it with Claude Code
 
-oss-kit is a Claude Code plugin, from its own marketplace in this repo:
+oss-kit is a Claude Code plugin, from its own marketplace in this repo, which installs the latest release:
 
 ```
 /plugin marketplace add dima-lurie/oss-kit
@@ -52,7 +52,7 @@ Then ask Claude to make your repo open-source ready. The skill `/oss-kit:oss-kit
 It needs git, the [GitHub CLI](https://cli.github.com) logged in as someone who administers the repo, and a POSIX shell (macOS or Linux).
 
 ```sh
-git clone https://github.com/dima-lurie/oss-kit
+git clone --branch release https://github.com/dima-lurie/oss-kit   # the latest release
 oss-kit/scripts/apply.sh --repo path/to/your-repo --owner your-account --name "Your Project" --email you@example.com \
   --description "One line that says what it is."
 # read what it wrote, fill in the README and SECURITY.md, commit and push, then:
@@ -84,6 +84,7 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 | [`skills/`](skills/), [`.claude-plugin/`](.claude-plugin/) | The skill that guides you, and the plugin's manifests | Yes |
 | [`blueprint/`](blueprint/) | oss-kit's design records, kept with [Blueprint](https://github.com/workbench-agents/blueprint) | No |
 | [`.caliper.toml`](.caliper.toml), [`.githooks/`](.githooks/), [`tests/`](tests/) | The repo's tooling, [caliper](https://github.com/workbench-agents/caliper): issues, a board, commits, releases and the tests | No |
+| [`assets/`](assets/), [`.bestpractices.json`](.bestpractices.json) | The repo's social preview image, and its answers for the OpenSSF Best Practices badge | No |
 
 ## Contributing
 
