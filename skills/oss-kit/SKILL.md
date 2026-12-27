@@ -27,7 +27,7 @@ Then go through what it wrote with the user:
 - **README.md**: fill in the sections from what the project is; keep the badges.
 - **SECURITY.md**: what ships to users and what builds it, and how soon they answer.
 - **CONTRIBUTING.md**: their pull request policy, in their words.
-- **`.github/workflows/codeql.yml`**: add the repo's languages to the matrix (python, javascript-typescript, go, java-kotlin, ruby, csharp, c-cpp, swift, rust). `build-mode: none` does not work for go, swift or Kotlin: give a job for one of them `autobuild`, and leave the others at `none`.
+- **`.github/workflows/codeql.yml`**: add the repo's languages to the matrix (python, javascript-typescript, go, java-kotlin, ruby, csharp, c-cpp, swift, rust). `build-mode: none` does not work for go, swift or Kotlin: give each of them a job of its own with `autobuild` (Swift's on `runs-on: macos-latest`), and leave the others at `none`.
 - **`.github/dependabot.yml`**: add the repo's package ecosystem (pip, uv, npm, cargo, gomod, ...).
 - **LICENSE**: if there is none, help them choose one (https://choosealicense.com); do not choose for them.
 - A file the repo already had: compare it with the kit's copy (`oss-kit template` prints where it is) and suggest what to merge.
