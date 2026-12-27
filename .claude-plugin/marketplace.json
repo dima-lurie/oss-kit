@@ -8,7 +8,11 @@
     {
       "name": "oss-kit",
       "description": "Make a GitHub repo ready to be open source: a skill that guides you, and the files, workflows and settings it applies.",
-      "source": "./"
+      "source": {
+        "source": "github",
+        "repo": "dima-lurie/oss-kit",
+        "ref": "release"
+      }
     }
   ]
 }

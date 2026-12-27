@@ -8,7 +8,7 @@ If the button is missing or the form refuses you, email [dimalurie@gmail.com](ma
 
 ## What is covered
 
-`main`: the template and the scripts. A flaw there, such as a workflow that leaks a token or a setting that leaves a repo open, reaches every repo that uses the kit.
+The latest release and `main`: the template and the scripts. A flaw there, such as a workflow that leaks a token or a setting that leaves a repo open, reaches every repo that uses the kit.
 
 ## What to expect
 

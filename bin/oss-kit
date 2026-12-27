@@ -12,7 +12,7 @@ while [ -L "$self" ]; do
     *) self=$(dirname -- "$self")/$target ;;
   esac
 done
-kit=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd)
+kit=$(CDPATH='' cd -- "$(dirname -- "$self")/.." && pwd)
 
 case ${1-} in
   apply) shift; exec sh "$kit/scripts/apply.sh" "$@" ;;
