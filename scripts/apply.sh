@@ -8,8 +8,8 @@
 # --slug defaults to the folder's name. Prints what it wrote and what it kept, then what to do next.
 set -eu
 
-kit=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-repo= owner= name= email= slug= description=
+kit=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+repo='' owner='' name='' email='' slug='' description=''
 while [ $# -gt 0 ]; do
   case $1 in
     --repo) repo=$2 ;;
@@ -27,7 +27,7 @@ done
   exit 2
 }
 [ -d "$repo" ] || { echo "no such folder: $repo" >&2; exit 2; }
-repo=$(CDPATH= cd -- "$repo" && pwd)
+repo=$(CDPATH='' cd -- "$repo" && pwd)
 [ -n "$slug" ] || slug=$(basename -- "$repo")
 [ -n "$description" ] || description="One line that says what $name is."
 
@@ -36,7 +36,7 @@ escape() { printf '%s' "$1" | sed 's/[\\&|]/\\&/g'; }
 script="s|{{OWNER}}|$(escape "$owner")|g; s|{{REPO}}|$(escape "$slug")|g; s|{{NAME}}|$(escape "$name")|g"
 script="$script; s|{{EMAIL}}|$(escape "$email")|g; s|{{DESCRIPTION}}|$(escape "$description")|g"
 
-written= kept=
+written='' kept=''
 cd "$kit/template"
 for file in $(find . -type f | sed 's|^\./||' | sort); do
   if [ -e "$repo/$file" ]; then
