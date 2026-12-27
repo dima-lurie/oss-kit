@@ -1,9 +1,6 @@
 #!/bin/sh
-# oss-kit, as the Claude Code plugin puts it on the Bash tool's PATH: the kit's two scripts under one command.
-#
-#   oss-kit apply --repo <path> --owner <github-owner> --name <project name> --email <contact> [--slug ..] [--description ..]
-#   oss-kit settings <owner>/<repo> [--checks "<check> ..."] [--check "<check>"]... [--dry-run]
-#   oss-kit template      the folder of the template files, to read or compare with
+# oss-kit, as the Claude Code plugin puts it on the Bash tool's PATH: the kit's two scripts under one command, and
+# `oss-kit template`, which prints the folder of the template files, to read or compare with. The usage is below.
 self=$0
 while [ -L "$self" ]; do
   target=$(readlink "$self")
