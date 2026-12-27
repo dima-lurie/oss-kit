@@ -1,6 +1,7 @@
 # CodeQL code scanning: static analysis of the code and of the workflows, on every PR and push to main, and weekly.
-# Findings land on the Security tab and on each PR. Add your code's languages to the matrix; build-mode none needs no
-# build. A workflow, not CodeQL's default setup, because the OpenSSF Scorecard's SAST check credits a workflow.
+# Findings land on the Security tab and on each PR. Add your code's languages to the matrix. build-mode none needs no
+# build, but Go, Swift and Kotlin do not support it: a job for one of them needs autobuild or manual.
+# A workflow, not CodeQL's default setup, because the OpenSSF Scorecard's SAST check credits a workflow.
 # Every action is pinned to a commit: the job holds security-events: write.
 name: CodeQL
 
