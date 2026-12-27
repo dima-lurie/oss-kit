@@ -12,6 +12,9 @@ Making a repo public is easy. Making it ready for strangers takes more: a way to
 
 This repo uses its own kit.
 
+<p align="center"><img src="assets/demo.svg" alt="Claude Code runs the oss-kit skill on a small repo: it looks at what is there, asks for a name, a description, an email, the pull request policy and a license, writes 12 files, and says what to do next" width="800"></p>
+<p align="center"><sub>The skill on a new repo: a real session, both sides edited for length.</sub></p>
+
 ## What you get
 
 **Files**, copied into your repo by `scripts/apply.sh`, with your project's name, owner and contact filled in:
@@ -81,7 +84,7 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 | [`skills/`](skills/), [`.claude-plugin/`](.claude-plugin/) | The skill that guides you, and the plugin's manifests | Yes |
 | [`blueprint/`](blueprint/) | oss-kit's design records, kept with [Blueprint](https://github.com/workbench-agents/blueprint) | No |
 | [`.caliper.toml`](.caliper.toml), [`.githooks/`](.githooks/), [`tests/`](tests/) | The repo's tooling, [caliper](https://github.com/workbench-agents/caliper): issues, a board, commits, releases and the tests | No |
-| [`assets/`](assets/), [`.bestpractices.json`](.bestpractices.json) | The repo's social preview image, and its answers for the OpenSSF Best Practices badge | No |
+| [`assets/`](assets/), [`.bestpractices.json`](.bestpractices.json) | The README's demo, the repo's social preview image, and its answers for the OpenSSF Best Practices badge | No |
 
 ## Contributing
 
