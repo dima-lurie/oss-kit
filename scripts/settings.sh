@@ -164,7 +164,7 @@ if [ -n "$dry_run" ]; then
 fi
 cat <<EOF
 
-Done. Left to do by hand, as GitHub offers no API for them:
+Done. Left to do by hand:
   - Settings > General > Social preview: an image for links to the repo.
   - https://www.bestpractices.dev: register the project for the OpenSSF Best Practices badge, if you want it.
 EOF

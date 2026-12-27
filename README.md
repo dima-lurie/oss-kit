@@ -25,7 +25,7 @@ This repo uses its own kit.
 | `SECURITY.md` | How to report a vulnerability privately, through GitHub's private vulnerability reporting, and what is covered |
 | `CONTRIBUTING.md` | Who may contribute and how: proposals and bug reports as issues, pull requests by your rule |
 | `CODE_OF_CONDUCT.md` | The Contributor Covenant 3.0, with your contact for reports |
-| `.github/ISSUE_TEMPLATE/` | Two forms open to anyone, **Proposal** and **Bug report**, and blank issues off, with links to the two files above |
+| `.github/ISSUE_TEMPLATE/` | Two forms open to anyone, **Proposal** and **Bug report**, and blank issues off, with links to `CONTRIBUTING.md` and `SECURITY.md` |
 | `.github/workflows/outsider-forms.yml` | Closes, with an explanation, an outsider's issue opened through any other form you add for yourself |
 | `.github/workflows/lock-own-threads.yml` | Locks your own issues and pull requests, so only collaborators comment on them |
 | `.github/workflows/codeql.yml` | CodeQL code scanning on every PR, every push to main and weekly |
@@ -66,7 +66,7 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 - The checks you name are your CI jobs on GitHub Actions: `main` takes a check only when GitHub Actions posts it, so no other app can pass it under the same name.
 - `--checks` takes names separated by spaces. Give a name that holds a space, such as a matrix job's, to `--check`, once for each: `--checks "tests lint" --check "Analyze (python)"`.
 - Add your languages to `codeql.yml` and your package ecosystem to `dependabot.yml`.
-- Two things GitHub sets only in its web UI are listed at the end of `settings.sh`: a social preview image, and the OpenSSF Best Practices badge, which needs the project registered at https://www.bestpractices.dev.
+- Two things are left to do by hand, and `settings.sh` ends by naming them: a social preview image, set in GitHub's web UI, and the OpenSSF Best Practices badge, for a project registered at https://www.bestpractices.dev.
 
 ## Before you make the repo public
 
