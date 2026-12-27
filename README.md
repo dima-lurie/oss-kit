@@ -81,6 +81,7 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 | [`skills/`](skills/), [`.claude-plugin/`](.claude-plugin/) | The skill that guides you, and the plugin's manifests | Yes |
 | [`blueprint/`](blueprint/) | oss-kit's design records, kept with [Blueprint](https://github.com/workbench-agents/blueprint) | No |
 | [`.caliper.toml`](.caliper.toml), [`.githooks/`](.githooks/), [`tests/`](tests/) | The repo's tooling, [caliper](https://github.com/workbench-agents/caliper): issues, a board, commits, releases and the tests | No |
+| [`assets/`](assets/), [`.bestpractices.json`](.bestpractices.json) | The repo's social preview image, and its answers for the OpenSSF Best Practices badge | No |
 
 ## Contributing
 
