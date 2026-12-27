@@ -12,6 +12,9 @@ Making a repo public is easy. Making it ready for strangers takes more: a way to
 
 This repo uses its own kit.
 
+<p align="center"><img src="assets/demo.svg" alt="Claude Code runs the oss-kit skill on a small repo: it looks at what is there, asks for a name, a description, an email and the pull request policy, writes 12 files, and says what to do next" width="800"></p>
+<p align="center"><sub>The skill on a new repo, from a real session, shortened.</sub></p>
+
 ## What you get
 
 **Files**, copied into your repo by `scripts/apply.sh`, with your project's name, owner and contact filled in:
