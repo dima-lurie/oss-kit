@@ -1,7 +1,29 @@
 {
-  "state": "planned",
-  "revision": null,
-  "anchors": [],
+  "state": "implemented",
+  "revision": 1,
+  "anchors": [
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "start": 39,
+      "end": 41,
+      "name": "before the settings, list the PR jobs by the name of their check",
+      "fingerprint": "c81f557d4e73d2b3"
+    },
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "start": 42,
+      "end": 47,
+      "name": "say which run only on some paths, branches or event types",
+      "fingerprint": "b1803c9645cd8890"
+    },
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "start": 48,
+      "end": 48,
+      "name": "ask about each; none is a valid answer",
+      "fingerprint": "8da7c67aff6b1fe4"
+    }
+  ],
   "proofs": [],
   "references": {}
 }

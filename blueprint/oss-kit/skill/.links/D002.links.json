@@ -1,7 +1,15 @@
 {
-  "state": "planned",
-  "revision": null,
-  "anchors": [],
+  "state": "implemented",
+  "revision": 1,
+  "anchors": [
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "start": 41,
+      "end": 41,
+      "name": "jobs on pull_request or pull_request_target",
+      "fingerprint": "952778a8196e521a"
+    }
+  ],
   "proofs": [],
   "references": {}
 }

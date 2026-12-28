@@ -1,7 +1,44 @@
 {
-  "state": "planned",
-  "revision": null,
-  "anchors": [],
-  "proofs": [],
+  "state": "implemented",
+  "revision": 1,
+  "anchors": [
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 116,
+      "end": 116,
+      "name": "GitHub Actions' integration id, 15368",
+      "fingerprint": "9f53de62b15d36a1"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 123,
+      "end": 123,
+      "name": "each required check carries the integration id, on create and on update",
+      "fingerprint": "b608f22d4dccacba"
+    }
+  ],
+  "proofs": [
+    {
+      "file": "tests/test_kit.py",
+      "start": 279,
+      "end": 297,
+      "name": "a new protect-main requires checks with integration_id",
+      "fingerprint": "dc15f37feeebde49"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 335,
+      "end": 353,
+      "name": "an updated protect-main requires checks with integration_id",
+      "fingerprint": "06f82ae99c3fc54f"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 513,
+      "end": 517,
+      "name": "a check without the integration id is not taken as set",
+      "fingerprint": "771b2d81f488435b"
+    }
+  ],
   "references": {}
 }
