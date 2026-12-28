@@ -1,0 +1,65 @@
+{
+  "state": "implemented",
+  "wording": "8fceb132efaaab3d",
+  "anchors": [
+    {
+      "file": ".claude-plugin/marketplace.json",
+      "start": 1,
+      "end": 19,
+      "name": "the marketplace, at the root: the marketplace stays at the root of the repo",
+      "fingerprint": "c02c11c389ba77ad"
+    },
+    {
+      "file": ".claude-plugin/marketplace.json",
+      "start": 14,
+      "end": 14,
+      "name": "path: plugin: what a user installs is the folder plugin/",
+      "fingerprint": "5f19334732f98978"
+    },
+    {
+      "file": "plugin/.claude-plugin/plugin.json",
+      "start": 2,
+      "end": 2,
+      "name": "the plugin's manifest: plugin/ holds the manifest",
+      "fingerprint": "639b73ff42da174b"
+    },
+    {
+      "file": "plugin/bin/oss-kit",
+      "start": 12,
+      "end": 17,
+      "name": "the command finds the scripts and the template in its own folder: plugin/ holds the command, the two scripts and the template, which the command reaches inside it",
+      "fingerprint": "f21a55b229c05083"
+    }
+  ],
+  "proofs": [
+    {
+      "file": "tests/test_kit.py",
+      "start": 106,
+      "end": 107,
+      "name": "test_the_plugin_manifest_is_json: plugin/ holds the manifest",
+      "fingerprint": "01017583ce6e44de"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 110,
+      "end": 119,
+      "name": "test_the_marketplace_installs_the_release_branch: what a user installs is the folder plugin/; test_the_marketplace_installs_the_release_branch: the marketplace stays at the root of the repo",
+      "fingerprint": "a1204e15d1ce513c"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 122,
+      "end": 123,
+      "name": "test_the_plugin_ships_the_license: plugin/ holds a copy of the license",
+      "fingerprint": "1d770c20165a3455"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 141,
+      "end": 144,
+      "name": "test_the_command_reaches_the_template: plugin/ holds the command, the two scripts and the template, which the command reaches inside it",
+      "fingerprint": "9a286a00dc057f2c"
+    }
+  ],
+  "references": {}
+}

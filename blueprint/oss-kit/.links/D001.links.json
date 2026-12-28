@@ -1,0 +1,37 @@
+{
+  "state": "implemented",
+  "wording": "73865ebc33d4db5c",
+  "anchors": [
+    {
+      "file": ".claude-plugin/marketplace.json",
+      "start": 11,
+      "end": 16,
+      "name": "the plugin's source: git-subdir, ref release: oss-kit's own marketplace installs the plugin from the branch release",
+      "fingerprint": "dcf129339ce7720f"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "start": 4,
+      "end": 5,
+      "name": "caliper release publish fast-forwards release after the tests pass: the branch release is the latest release, moved only when one is published",
+      "fingerprint": "435e16b79fc77b9a"
+    },
+    {
+      "file": "README.md",
+      "start": 55,
+      "end": 55,
+      "name": "git clone --branch release: the README's steps by hand clone the branch release",
+      "fingerprint": "6e6debe5027a3cc6"
+    }
+  ],
+  "proofs": [
+    {
+      "file": "tests/test_kit.py",
+      "start": 110,
+      "end": 119,
+      "name": "test_the_marketplace_installs_the_release_branch: oss-kit's own marketplace installs the plugin from the branch release",
+      "fingerprint": "a1204e15d1ce513c"
+    }
+  ],
+  "references": {}
+}

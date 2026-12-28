@@ -1,6 +1,6 @@
 {
   "state": "implemented",
-  "revision": 1,
+  "wording": "a0ad6d74ce9fe651",
   "anchors": [
     {
       "file": "plugin/template/.github/workflows/lock-own-threads.yml",
