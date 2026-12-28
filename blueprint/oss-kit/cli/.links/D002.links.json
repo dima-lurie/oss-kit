@@ -1,7 +1,65 @@
 {
-  "state": "planned",
-  "revision": null,
-  "anchors": [],
-  "proofs": [],
+  "state": "implemented",
+  "revision": 1,
+  "anchors": [
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 134,
+      "end": 136,
+      "name": "finds an existing protect-main",
+      "fingerprint": "a7fe77d1c2b950d0"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 141,
+      "end": 146,
+      "name": "with checks named: replaces or adds only the required_status_checks rule, through gh's jq",
+      "fingerprint": "d272e89ebc3cd016"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 153,
+      "end": 156,
+      "name": "sends only the rules, says its other rules are kept",
+      "fingerprint": "7dbf3008b98fe1a0"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "start": 157,
+      "end": 158,
+      "name": "with neither flag: keeps the ruleset and says so",
+      "fingerprint": "82eb0fb7646824d3"
+    }
+  ],
+  "proofs": [
+    {
+      "file": "tests/test_kit.py",
+      "start": 241,
+      "end": 252,
+      "name": "--check also updates an existing protect-main",
+      "fingerprint": "48c8dee56a8a60df"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 335,
+      "end": 353,
+      "name": "only the checks change; other rules kept; bypass and enforcement not sent; says so",
+      "fingerprint": "06f82ae99c3fc54f"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 356,
+      "end": 362,
+      "name": "adds the checks rule when there was none",
+      "fingerprint": "48cc16b5198d7116"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "start": 365,
+      "end": 369,
+      "name": "no flag: no write to the ruleset, says kept",
+      "fingerprint": "8cb1d8c403a8dbd6"
+    }
+  ],
   "references": {}
 }
