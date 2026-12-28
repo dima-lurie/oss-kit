@@ -1,0 +1,7 @@
+{
+  "id": "D002.01",
+  "title": "The plugin is the folder plugin/",
+  "statement": "What a user installs is the folder plugin/: the manifest, a copy of the license, the command, the two scripts, the skill and the template. The marketplace stays at the root of the repo and installs that folder.",
+  "why": "Claude Code copies the whole folder a marketplace names, so a plugin at the root brings the tests, the records and the CI files with it. The sister plugins are laid out the same way. Delegated.",
+  "topic": "conventions"
+}

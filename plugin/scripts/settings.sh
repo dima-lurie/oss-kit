@@ -4,7 +4,7 @@
 # sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
 # --checks or --check sets the checks it requires and keeps the rest of it, and a run without leaves it as it is.
 #
-#   scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--check "Analyze (python)"]... [--dry-run]
+#   plugin/scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--check "Analyze (python)"]... [--dry-run]
 #
 # --checks names the status checks main requires, separated by spaces; --check names one, which may hold spaces, and
 # can be given again for each. They add up. The names are those of your CI jobs, which run on GitHub Actions: a check
@@ -14,7 +14,7 @@
 # --dry-run reads what the repo has now and says of each setting whether a run would change it, and changes nothing.
 set -euf
 
-[ $# -ge 1 ] || { echo "usage: scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: plugin/scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
 repo=$1; shift
 newline='
 '

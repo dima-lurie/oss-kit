@@ -2,8 +2,8 @@
 # Copies oss-kit's template into a repo, filling in its placeholders. It never overwrites a file the repo already
 # has: it names it instead, so you can merge the two by hand. Run from anywhere:
 #
-#   scripts/apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> \
-#                    [--slug <repo-name>] [--description <one line>]
+#   plugin/scripts/apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> \
+#                           [--slug <repo-name>] [--description <one line>]
 #
 # --slug defaults to the folder's name. Prints what it wrote and what it kept, then what to do next.
 set -eu
@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
   shift 2
 done
 [ -n "$repo" ] && [ -n "$owner" ] && [ -n "$name" ] && [ -n "$email" ] || {
-  echo "usage: scripts/apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> [--slug <repo-name>] [--description <one line>]" >&2
+  echo "usage: plugin/scripts/apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> [--slug <repo-name>] [--description <one line>]" >&2
   exit 2
 }
 [ -d "$repo" ] || { echo "no such folder: $repo" >&2; exit 2; }
@@ -50,7 +50,7 @@ done
 
 echo "Written:"; for f in $written; do echo "  $f"; done
 if [ -n "$kept" ]; then
-  echo "Kept, as the repo already has them (compare with oss-kit/template/ by hand):"
+  echo "Kept, as the repo already has them (compare with $kit/template/ by hand):"
   for f in $kept; do echo "  $f"; done
 fi
 cat <<EOF
