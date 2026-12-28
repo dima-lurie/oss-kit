@@ -11,10 +11,10 @@
     },
     {
       "file": ".github/workflows/release.yml",
-      "start": 58,
-      "end": 58,
+      "start": 4,
+      "end": 5,
       "name": "caliper release publish fast-forwards release after the tests pass: the branch release is the latest release, moved only when one is published",
-      "fingerprint": "b3bbf42a1d9e0272"
+      "fingerprint": "435e16b79fc77b9a"
     },
     {
       "file": "README.md",
