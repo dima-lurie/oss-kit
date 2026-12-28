@@ -16,7 +16,7 @@ permissions: {}
 
 jobs:
   lock:
-    # Dependabot's PRs too, whatever author association GitHub gives the bot: only collaborators comment there either.
+    # Dependabot's PRs too, whatever author association GitHub gives the bot: only people with write access comment there either.
     if: >-
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association || github.event.pull_request.author_association)
       || github.event.pull_request.user.login == 'dependabot[bot]'
