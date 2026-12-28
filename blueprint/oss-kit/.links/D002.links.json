@@ -18,10 +18,10 @@
     },
     {
       "file": "plugin/.claude-plugin/plugin.json",
-      "start": 1,
-      "end": 6,
+      "start": 2,
+      "end": 2,
       "name": "the plugin's manifest: plugin/ holds the manifest",
-      "fingerprint": "b7d8cb018de64722"
+      "fingerprint": "639b73ff42da174b"
     },
     {
       "file": "plugin/bin/oss-kit",
