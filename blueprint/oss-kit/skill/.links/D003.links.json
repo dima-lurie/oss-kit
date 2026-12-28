@@ -1,6 +1,6 @@
 {
   "state": "implemented",
-  "revision": 1,
+  "wording": "f4b3f069f6e33eb7",
   "anchors": [
     {
       "file": "plugin/skills/oss-kit/SKILL.md",
@@ -12,6 +12,6 @@
   ],
   "proofs": [],
   "references": {
-    "cli:D005": "D005.01"
+    "cli:D005": "843c40eb45deba81"
   }
 }

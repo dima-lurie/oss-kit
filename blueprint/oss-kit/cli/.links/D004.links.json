@@ -1,6 +1,6 @@
 {
   "state": "implemented",
-  "revision": 1,
+  "wording": "2c47b8d76f00b11d",
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
