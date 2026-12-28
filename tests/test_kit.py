@@ -15,9 +15,10 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = ROOT / "bin" / "oss-kit"
-TEMPLATE = ROOT / "template"
-SETTINGS = ROOT / "scripts" / "settings.sh"
+PLUGIN = ROOT / "plugin"
+KIT = PLUGIN / "bin" / "oss-kit"
+TEMPLATE = PLUGIN / "template"
+SETTINGS = PLUGIN / "scripts" / "settings.sh"
 ACTIONS = 15368
 
 # A stand-in for gh. It logs each call, with what it read on standard input. It answers the lookup of the repo's own
@@ -102,14 +103,38 @@ def files(root: Path) -> set[str]:
 
 
 def test_the_plugin_manifest_is_json() -> None:
-    json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+    json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())
 
 
 def test_the_marketplace_installs_the_release_branch() -> None:
     marketplace = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())
     assert [p["source"] for p in marketplace["plugins"]] == [
-        {"source": "github", "repo": "dima-lurie/oss-kit", "ref": "release"}
+        {
+            "source": "git-subdir",
+            "url": "https://github.com/dima-lurie/oss-kit.git",
+            "path": "plugin",
+            "ref": "release",
+        }
     ]
+
+
+def test_the_plugin_ships_the_license() -> None:
+    assert (PLUGIN / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+
+
+# The repo uses its own kit. The other files the two hold under one name differ on purpose: the repo's are filled in.
+@pytest.mark.parametrize(
+    "name",
+    [
+        "ISSUE_TEMPLATE/bug.yml",
+        "ISSUE_TEMPLATE/proposal.yml",
+        "workflows/lock-own-threads.yml",
+        "workflows/outsider-forms.yml",
+        "workflows/scorecard.yml",
+    ],
+)
+def test_the_repo_runs_the_file_the_template_ships(name: str) -> None:
+    assert (ROOT / ".github" / name).read_bytes() == (TEMPLATE / ".github" / name).read_bytes()
 
 
 def test_the_command_reaches_the_template() -> None:
@@ -150,7 +175,7 @@ def test_apply_fills_the_template_and_keeps_what_the_repo_has(tmp_path: Path) ->
 def test_settings_needs_a_repo() -> None:
     reply = run(KIT, "settings")
     assert reply.returncode == 2
-    assert "usage: scripts/settings.sh" in reply.stderr
+    assert "usage: settings.sh" in reply.stderr
 
 
 # protect-main as someone may have set it by hand: two approvals, signed commits, a bypass, and a strict check.

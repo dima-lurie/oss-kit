@@ -17,7 +17,7 @@ This repo uses its own kit.
 
 ## What you get
 
-**Files**, copied into your repo by `scripts/apply.sh`, with your project's name, owner and contact filled in:
+**Files**, copied into your repo by `plugin/scripts/apply.sh`, with your project's name, owner and contact filled in:
 
 | File | What it does |
 |---|---|
@@ -34,7 +34,7 @@ This repo uses its own kit.
 
 Every action in the workflows is pinned to a commit, and every job holds only the permissions it needs.
 
-**Settings**, applied by `scripts/settings.sh` through the GitHub CLI: squash merges only and branches deleted on merge; the wiki off; secret scanning and push protection; private vulnerability reporting; Dependabot alerts; a read-only workflow token; your approval before any outside contributor's workflow runs; the labels the open forms set; and a ruleset, `protect-main`, under which `main` changes only through a pull request, is never force-pushed or deleted, and requires the checks you name.
+**Settings**, applied by `plugin/scripts/settings.sh` through the GitHub CLI: squash merges only and branches deleted on merge; the wiki off; secret scanning and push protection; private vulnerability reporting; Dependabot alerts; a read-only workflow token; your approval before any outside contributor's workflow runs; the labels the open forms set; and a ruleset, `protect-main`, under which `main` changes only through a pull request, is never force-pushed or deleted, and requires the checks you name.
 
 ## Use it with Claude Code
 
@@ -53,11 +53,11 @@ It needs git, the [GitHub CLI](https://cli.github.com) logged in as someone who 
 
 ```sh
 git clone --branch release https://github.com/dima-lurie/oss-kit   # the latest release
-oss-kit/scripts/apply.sh --repo path/to/your-repo --owner your-account --name "Your Project" --email you@example.com \
+oss-kit/plugin/scripts/apply.sh --repo path/to/your-repo --owner your-account --name "Your Project" --email you@example.com \
   --description "One line that says what it is."
 # read what it wrote, fill in the README and SECURITY.md, commit and push, then:
-oss-kit/scripts/settings.sh your-account/your-repo --checks "tests" --dry-run   # says what it would change
-oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
+oss-kit/plugin/scripts/settings.sh your-account/your-repo --checks "tests" --dry-run   # says what it would change
+oss-kit/plugin/scripts/settings.sh your-account/your-repo --checks "tests"
 ```
 
 - `apply.sh` never overwrites a file your repo already has. It names it instead, for you to merge by hand.
@@ -79,9 +79,10 @@ oss-kit/scripts/settings.sh your-account/your-repo --checks "tests"
 
 | Path | What it holds | Ships with the plugin |
 | --- | --- | --- |
-| [`template/`](template/) | The files `apply.sh` copies into your repo | Yes |
-| [`scripts/`](scripts/), [`bin/`](bin/) | `apply.sh`, `settings.sh` and the `oss-kit` command that runs them | Yes |
-| [`skills/`](skills/), [`.claude-plugin/`](.claude-plugin/) | The skill that guides you, and the plugin's manifests | Yes |
+| [`plugin/template/`](plugin/template/) | The files `apply.sh` copies into your repo | Yes |
+| [`plugin/scripts/`](plugin/scripts/), [`plugin/bin/`](plugin/bin/) | `apply.sh`, `settings.sh` and the `oss-kit` command that runs them | Yes |
+| [`plugin/skills/`](plugin/skills/), [`plugin/.claude-plugin/`](plugin/.claude-plugin/) | The skill that guides you, and the plugin's manifest | Yes |
+| [`.claude-plugin/`](.claude-plugin/) | The marketplace that lists the plugin | No |
 | [`blueprint/`](blueprint/) | oss-kit's design records, kept with [Blueprint](https://github.com/workbench-agents/blueprint) | No |
 | [`.workbench.toml`](.workbench.toml), [`.githooks/`](.githooks/), [`tests/`](tests/) | The repo's tooling, [caliper](https://github.com/workbench-agents/caliper): issues, a board, commits, releases and the tests | No |
 | [`assets/`](assets/), [`.bestpractices.json`](.bestpractices.json) | The README's demo, the repo's social preview image, and its answers for the OpenSSF Best Practices badge | No |

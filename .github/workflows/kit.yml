@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck --version && shellcheck scripts/*.sh bin/oss-kit  # GitHub's Ubuntu image has it
+      - run: shellcheck --version && shellcheck plugin/scripts/*.sh plugin/bin/oss-kit  # GitHub's Ubuntu image has it
 
   tests-macos:
     runs-on: macos-latest
