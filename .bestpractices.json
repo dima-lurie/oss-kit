@@ -34,7 +34,7 @@
   "repo_distributed_status": "Met",
   "repo_distributed_justification": "Git. https://github.com/dima-lurie/oss-kit",
   "version_unique_status": "Met",
-  "version_unique_justification": "Each release has its own version, set in .claude-plugin/plugin.json by a release pull request. https://github.com/dima-lurie/oss-kit/releases",
+  "version_unique_justification": "Each release has its own version, set in plugin/.claude-plugin/plugin.json by a release pull request. https://github.com/dima-lurie/oss-kit/releases",
   "version_semver_status": "Met",
   "version_semver_justification": "Semantic Versioning, computed from the Conventional Commit titles since the last release. https://github.com/dima-lurie/oss-kit/releases",
   "version_tags_status": "Met",

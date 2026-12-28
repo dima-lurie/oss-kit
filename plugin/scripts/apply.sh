@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
   shift 2
 done
 [ -n "$repo" ] && [ -n "$owner" ] && [ -n "$name" ] && [ -n "$email" ] || {
-  echo "usage: plugin/scripts/apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> [--slug <repo-name>] [--description <one line>]" >&2
+  echo "usage: apply.sh --repo <path> --owner <github-owner> --name <project name> --email <contact email> [--slug <repo-name>] [--description <one line>]" >&2
   exit 2
 }
 [ -d "$repo" ] || { echo "no such folder: $repo" >&2; exit 2; }

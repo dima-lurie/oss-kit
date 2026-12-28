@@ -14,7 +14,7 @@
 # --dry-run reads what the repo has now and says of each setting whether a run would change it, and changes nothing.
 set -euf
 
-[ $# -ge 1 ] || { echo "usage: plugin/scripts/settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
 repo=$1; shift
 newline='
 '

@@ -175,7 +175,7 @@ def test_apply_fills_the_template_and_keeps_what_the_repo_has(tmp_path: Path) ->
 def test_settings_needs_a_repo() -> None:
     reply = run(KIT, "settings")
     assert reply.returncode == 2
-    assert "usage: plugin/scripts/settings.sh" in reply.stderr
+    assert "usage: settings.sh" in reply.stderr
 
 
 # protect-main as someone may have set it by hand: two approvals, signed commits, a bypass, and a strict check.
