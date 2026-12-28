@@ -1,8 +1,9 @@
 # Anyone can pick any issue form, and GitHub cannot limit a form to some people. An outsider comes in through Proposal
-# or Bug report, the two forms open to anyone (CONTRIBUTING.md); every other form is the maintainer's. When someone who
-# is not a collaborator opens an issue through another form (it has labels, but neither proposal nor bug), this
-# explains why, labels it a proposal in place of its labels, and closes it. An issue with no label is left alone.
-# The repo needs the labels proposal and bug. Nothing from the issue reaches the shell: only its number and labels.
+# or Bug report, the two forms open to anyone (CONTRIBUTING.md); every other form is the maintainer's. When someone
+# without write access opens an issue through another form (it has labels, but neither proposal nor bug), this explains
+# why, labels it a proposal in place of its labels, and closes it. An issue with no label is left alone. The repo needs
+# the labels proposal and bug. Nothing from the issue reaches the shell: only its number, its labels and its author's
+# login and association. A member or a collaborator is looked up; anyone else but the owner is taken for an outsider.
 name: Outsider forms
 
 on:
@@ -14,7 +15,7 @@ permissions: {}
 jobs:
   close:
     if: >-
-      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+      github.event.issue.author_association != 'OWNER'
       && toJSON(github.event.issue.labels) != '[]'
       && !contains(github.event.issue.labels.*.name, 'proposal') && !contains(github.event.issue.labels.*.name, 'bug')
     runs-on: ubuntu-latest
@@ -26,9 +27,19 @@ jobs:
       GH_REPO: ${{ github.repository }}
       NUMBER: ${{ github.event.issue.number }}
       LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      ASSOCIATION: ${{ github.event.issue.author_association }}
     steps:
       - name: label as a proposal, close, comment
         run: |
+          # On an organization's repo a member or a collaborator may have read access only, as an outsider has.
+          case $ASSOCIATION in
+            MEMBER | COLLABORATOR)
+              # A failed read fails the step.
+              permission=$(gh api "repos/$GH_REPO/collaborators/$AUTHOR/permission" --jq .permission)
+              case $permission in read | none) ;; *) exit 0 ;; esac  # triage reads as read
+              ;;
+          esac
           # Remove the labels it has, which its form set: removing one it does not have fails.
           remove=$(jq -r 'join(",")' <<<"$LABELS")
           gh issue edit "$NUMBER" --add-label proposal --remove-label "$remove"

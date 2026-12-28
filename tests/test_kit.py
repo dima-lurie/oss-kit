@@ -1,6 +1,6 @@
 """The kit's own checks: the plugin's manifests are as they should be and its command reaches the scripts,
-apply.sh fills every placeholder of the template into a repo and keeps a file the repo already has, and settings.sh
-sends GitHub the ruleset it should, to a stand-in for gh."""
+apply.sh fills every placeholder of the template into a repo and keeps a file the repo already has, settings.sh sends
+GitHub the ruleset it should, to a stand-in for gh, and the workflows tell who can write to the repo from who cannot."""
 
 import copy
 import json
@@ -8,6 +8,7 @@ import re
 import os
 import subprocess
 import sys
+import textwrap
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -523,3 +524,94 @@ def test_a_dry_run_needs_someone_who_administers_the_repo(tmp_path: Path) -> Non
     assert "administers" in reply.stderr
     assert not reply.stdout
     assert writes(calls) == []
+
+
+# The workflows that tell the repo's own people from outsiders, run as GitHub runs them: with bash -e.
+
+
+def run_workflow(tmp: Path, name: str, author: str, association: str, permission: str | None) -> tuple[int, list[str]]:
+    """Run the workflow's one step against a gh that knows the author's permission, or fails to read it when None.
+
+    Returns its exit status and the gh calls that change something."""
+    workflow = (TEMPLATE / ".github" / "workflows" / name).read_text()
+    [script] = re.findall(r"^        run: \|\n((?:          .*\n|\n)+)", workflow, re.MULTILINE)
+    log = tmp / "gh.log"
+    log.write_text("")
+    gh = tmp / "gh"
+    answer = "exit 1" if permission is None else f"echo {permission}"
+    gh.write_text(
+        f'#!/bin/sh\ncase "$*" in\n"api repos/o/r/collaborators/{author}/permission --jq .permission") {answer} ;;\n'
+        f'*) printf "%s\\n" "$1 $2 $3" >>"{log}" ;;\nesac\n'
+    )
+    gh.chmod(0o755)
+    env = {
+        "PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}", "GH_REPO": "o/r", "NUMBER": "7", "LABELS": '["ask"]',
+        "AUTHOR": author, "ASSOCIATION": association,
+    }  # fmt: skip
+    reply = subprocess.run(["bash", "-e", "-c", textwrap.dedent(script)], env=env, capture_output=True, check=False)
+    return reply.returncode, log.read_text().splitlines()
+
+
+LOCKED = ["api -X PUT"]
+CLOSED = ["issue edit 7", "issue close 7", "issue comment 7"]
+
+
+# GitHub reads maintain as write, and triage as read.
+@pytest.mark.parametrize("association", ["MEMBER", "COLLABORATOR"])
+@pytest.mark.parametrize(("permission", "writes"), [("admin", True), ("write", True), ("read", False), ("none", False)])
+def test_a_member_or_collaborator_is_the_repos_own_only_with_write_access(
+    tmp_path: Path, association: str, permission: str, writes: bool
+) -> None:
+    lock = run_workflow(tmp_path, "lock-own-threads.yml", "ann", association, permission)
+    assert lock == (0, LOCKED if writes else [])
+    forms = run_workflow(tmp_path, "outsider-forms.yml", "ann", association, permission)
+    assert forms == (0, [] if writes else CLOSED)
+
+
+@pytest.mark.parametrize("name", ["lock-own-threads.yml", "outsider-forms.yml"])
+def test_a_workflow_that_cannot_read_a_permission_fails_and_changes_nothing(tmp_path: Path, name: str) -> None:
+    assert run_workflow(tmp_path, name, "ann", "MEMBER", None) == (1, [])
+
+
+def test_the_owner_dependabot_and_an_outsider_are_not_looked_up(tmp_path: Path) -> None:
+    assert run_workflow(tmp_path, "lock-own-threads.yml", "ann", "OWNER", None) == (0, LOCKED)
+    assert run_workflow(tmp_path, "lock-own-threads.yml", "dependabot[bot]", "NONE", None) == (0, LOCKED)
+    assert run_workflow(tmp_path, "outsider-forms.yml", "ann", "NONE", None) == (0, CLOSED)
+
+
+def condition(name: str) -> str:
+    """The job's own condition, on one line. Only GitHub can evaluate it, so the tests hold its text."""
+    workflow = (TEMPLATE / ".github" / "workflows" / name).read_text()
+    [lines] = re.findall(r"^    if: >-\n((?:      .*\n)+)", workflow, re.MULTILINE)
+    return " ".join(lines.split())
+
+
+def test_the_jobs_leave_members_and_collaborators_to_their_scripts() -> None:
+    assert condition("lock-own-threads.yml") == (
+        """contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), """
+        "github.event.issue.author_association || github.event.pull_request.author_association) "
+        "|| github.event.pull_request.user.login == 'dependabot[bot]'"
+    )
+    assert condition("outsider-forms.yml") == (
+        "github.event.issue.author_association != 'OWNER' && toJSON(github.event.issue.labels) != '[]' "
+        "&& !contains(github.event.issue.labels.*.name, 'proposal') "
+        "&& !contains(github.event.issue.labels.*.name, 'bug')"
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "author", "association"),
+    [
+        (
+            "lock-own-threads.yml",
+            "github.event.issue.user.login || github.event.pull_request.user.login",
+            "github.event.issue.author_association || github.event.pull_request.author_association",
+        ),
+        ("outsider-forms.yml", "github.event.issue.user.login", "github.event.issue.author_association"),
+    ],
+)
+def test_the_scripts_get_the_author_from_the_event(name: str, author: str, association: str) -> None:
+    # run_workflow sets these itself, so their text is held here.
+    lines = (TEMPLATE / ".github" / "workflows" / name).read_text().splitlines()
+    assert f"      AUTHOR: ${{{{ {author} }}}}" in lines
+    assert f"      ASSOCIATION: ${{{{ {association} }}}}" in lines

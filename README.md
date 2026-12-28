@@ -26,8 +26,8 @@ This repo uses its own kit.
 | `CONTRIBUTING.md` | Who may contribute and how: proposals and bug reports as issues, pull requests by your rule |
 | `CODE_OF_CONDUCT.md` | The Contributor Covenant 3.0, with your contact for reports |
 | `.github/ISSUE_TEMPLATE/` | Two forms open to anyone, **Proposal** and **Bug report**, and blank issues off, with links to `CONTRIBUTING.md` and `SECURITY.md` |
-| `.github/workflows/outsider-forms.yml` | Closes, with an explanation, an outsider's issue opened through any other form you add for yourself |
-| `.github/workflows/lock-own-threads.yml` | Locks your own issues and pull requests, so only collaborators comment on them |
+| `.github/workflows/outsider-forms.yml` | Closes, with an explanation, an issue that someone without write access opens through any other form you add for yourself |
+| `.github/workflows/lock-own-threads.yml` | Locks the issues and pull requests that people with write access open, so only they comment there |
 | `.github/workflows/codeql.yml` | CodeQL code scanning on every PR, every push to main and weekly |
 | `.github/workflows/scorecard.yml` | The OpenSSF Scorecard, its result published for the README's badge |
 | `.github/dependabot.yml` | Dependabot moves the actions the workflows pin by commit, a week after each release |
