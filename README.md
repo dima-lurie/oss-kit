@@ -4,7 +4,8 @@
 
 <div align="center">
 
-[![Tests](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml?query=branch%3Amain) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dima-lurie/oss-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/dima-lurie/oss-kit) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18879/badge)](https://www.bestpractices.dev/projects/18879) [![CodeQL](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml) [![License](https://img.shields.io/github/license/dima-lurie/oss-kit)](LICENSE)
+[![Tests](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/tests.yml?query=branch%3Amain) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dima-lurie/oss-kit/badge)](https://scorecard.dev/viewer/?uri=github.com/dima-lurie/oss-kit) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18879/badge)](https://www.bestpractices.dev/projects/18879) [![CodeQL](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml/badge.svg?branch=main&event=push)](https://github.com/dima-lurie/oss-kit/actions/workflows/codeql.yml) [![License](https://img.shields.io/github/license/dima-lurie/oss-kit)](LICENSE)<br>
+[![Units](https://github.com/dima-lurie/oss-kit/raw/badges/units.svg)](blueprint) [![Spec coverage](https://github.com/dima-lurie/oss-kit/raw/badges/spec.svg)](blueprint)
 
 </div>
 
