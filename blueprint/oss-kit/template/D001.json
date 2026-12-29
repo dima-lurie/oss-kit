@@ -1,5 +1,5 @@
 {
-  "id": "D001.01",
+  "id": "D001",
   "title": "Only write access makes someone the repo's own",
   "statement": "lock-own-threads.yml and outsider-forms.yml look up the permission of a member or a collaborator, and only write, maintain or admin counts. The owner, Dependabot and outsiders are not looked up. When the lookup fails, the step fails and changes nothing.",
   "why": "On an organization's repo, MEMBER and COLLABORATOR include people who can only read: a lock would shut them out of their own thread. A guess after a failed lookup could close the maintainer's issue or lock an outsider out. Delegated.",
