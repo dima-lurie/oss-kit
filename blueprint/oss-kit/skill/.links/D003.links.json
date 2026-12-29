@@ -1,17 +1,17 @@
 {
   "state": "implemented",
-  "wording": "f4b3f069f6e33eb7",
+  "wording": "27aad056214c72e6",
   "anchors": [
     {
       "file": "plugin/skills/oss-kit/SKILL.md",
       "start": 49,
       "end": 49,
-      "name": "names without a space to --checks, each with a space to its own --check",
-      "fingerprint": "79395ff444ab1c4d"
+      "name": "each name to its own --check, in quotes when it holds a space",
+      "fingerprint": "d4e526213d61da4b"
     }
   ],
   "proofs": [],
   "references": {
-    "cli:D005": "843c40eb45deba81"
+    "cli:D005": "62a59ff0ab66720d"
   }
 }

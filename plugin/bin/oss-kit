@@ -17,7 +17,7 @@ case ${1-} in
   template) echo "$kit/template" ;;
   *)
     echo "usage: oss-kit apply --repo <path> --owner <owner> --name <name> --email <email> [--slug <repo>] [--description <line>]" >&2
-    echo "       oss-kit settings <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2
+    echo "       oss-kit settings <owner>/<repo> [--check \"<check>\"]... [--dry-run]" >&2
     echo "       oss-kit template" >&2
     exit 2 ;;
 esac

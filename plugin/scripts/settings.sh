@@ -2,50 +2,33 @@
 # Sets a GitHub repo's settings for an open-source project, through the GitHub CLI (gh, logged in as someone who
 # administers the repo). Each step says what it set; a step that fails stops it, saying which. Running it again
 # sets the same values. The ruleset protect-main is created when it does not exist; when it does, a run with
-# --checks or --check sets the checks it requires and keeps the rest of it, and a run without leaves it as it is.
+# --check sets the checks it requires and keeps the rest of it, and a run without leaves it as it is.
 #
-#   plugin/scripts/settings.sh <owner>/<repo> [--checks "tests lint"] [--check "Analyze (python)"]... [--dry-run]
+#   plugin/scripts/settings.sh <owner>/<repo> [--check tests] [--check "Analyze (python)"]... [--dry-run]
 #
-# --checks names the status checks main requires, separated by spaces; --check names one, which may hold spaces, and
-# can be given again for each. They add up. The names are those of your CI jobs, which run on GitHub Actions: a check
-# counts only when GitHub Actions posts it, so no other app can pass it. With none, main requires a pull request
-# but no check.
+# --check names one status check main requires, as written, spaces included, and is given again for each. The names
+# are those of your CI jobs, which run on GitHub Actions: a check counts only when GitHub Actions posts it, so no other
+# app can pass it. With none, main requires a pull request but no check.
 #
 # --dry-run reads what the repo has now and says of each setting whether a run would change it, and changes nothing.
 set -euf
 
-[ $# -ge 1 ] || { echo "usage: settings.sh <owner>/<repo> [--checks \"<check> ...\"] [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: settings.sh <owner>/<repo> [--check \"<check>\"]... [--dry-run]" >&2; exit 2; }
 repo=$1; shift
 newline='
 '
 checks=  # one name a line, as a name can hold a space but no control character
 dry_run=
-# add_check <name>: adds a check to require. The x keeps a newline at the end of the name, which $(...) would drop.
-add_check() {
-  [ "$(printf '%s' "$1" | LC_ALL=C tr -cd '\001-\037\177'; echo x)" = x ] ||
-    { echo "a check name holds no control character" >&2; exit 2; }
-  checks="$checks${checks:+$newline}$1"
-}
 while [ $# -gt 0 ]; do
   case $1 in
-    --checks|--check)
-      case $1 in --checks) needs="--checks needs one check name or more" ;; *) needs="--check needs a check name" ;; esac
-      [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] || { echo "$needs" >&2; exit 2; }
+    --check)
+      [ $# -ge 2 ] && [ -n "$(printf '%s' "$2" | tr -d '[:space:]')" ] || { echo "--check needs a check name" >&2; exit 2; }
       # A flag here means the value was left out: taken as a name, it would turn --dry-run into a run.
-      case $2 in --*) echo "$needs, not the flag $2" >&2; exit 2 ;; esac
-      if [ "$1" = --check ]; then
-        add_check "$2"
-      else
-        for check in $2; do
-          # GitHub names a matrix job "Analyze (python)" and a called workflow's job "build / test". Taken apart, such
-          # a name would require checks that never run, which blocks every merge.
-          case $check in
-            "("*|/) echo "--checks takes names without spaces; give one that holds a space to --check, as in --check \"Analyze (python)\"" >&2
-              exit 2 ;;
-          esac
-          add_check "$check"
-        done
-      fi
+      case $2 in --*) echo "--check needs a check name, not the flag $2" >&2; exit 2 ;; esac
+      # The x keeps a newline at the end of the name, which $(...) would drop.
+      [ "$(printf '%s' "$2" | LC_ALL=C tr -cd '\001-\037\177'; echo x)" = x ] ||
+        { echo "a check name holds no control character" >&2; exit 2; }
+      checks="$checks${checks:+$newline}$2"
       shift 2 ;;
     --dry-run) dry_run=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
@@ -155,7 +138,7 @@ elif [ -n "$checks" ]; then
       | {context, integration_id}] | sort) == ([$required] | sort)" \
     gh api -X PUT "$api/rulesets/$id" --input -
 else
-  echo "kept: the ruleset protect-main, which exists, as it is; --checks or --check would set the checks it requires"
+  echo "kept: the ruleset protect-main, which exists, as it is; --check would set the checks it requires"
 fi
 
 if [ -n "$dry_run" ]; then

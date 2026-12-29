@@ -56,15 +56,15 @@ git clone --branch release https://github.com/dima-lurie/oss-kit   # the latest 
 oss-kit/plugin/scripts/apply.sh --repo path/to/your-repo --owner your-account --name "Your Project" --email you@example.com \
   --description "One line that says what it is."
 # read what it wrote, fill in the README and SECURITY.md, commit and push, then:
-oss-kit/plugin/scripts/settings.sh your-account/your-repo --checks "tests" --dry-run   # says what it would change
-oss-kit/plugin/scripts/settings.sh your-account/your-repo --checks "tests"
+oss-kit/plugin/scripts/settings.sh your-account/your-repo --check tests --dry-run   # says what it would change
+oss-kit/plugin/scripts/settings.sh your-account/your-repo --check tests
 ```
 
 - `apply.sh` never overwrites a file your repo already has. It names it instead, for you to merge by hand.
 - `settings.sh --dry-run` reads the repo's settings and says of each whether a run would change it. It changes nothing.
-- `settings.sh` can run again: it sets the same values. It creates the ruleset `protect-main` when it does not exist; when it does, a run with `--checks` or `--check` changes only the checks it requires, keeping every rule and bypass you set on it by hand, and a run without leaves it as it is.
+- `settings.sh` can run again: it sets the same values. It creates the ruleset `protect-main` when it does not exist; when it does, a run with `--check` changes only the checks it requires, keeping every rule and bypass you set on it by hand, and a run without leaves it as it is.
 - The checks you name are your CI jobs on GitHub Actions: `main` takes a check only when GitHub Actions posts it, so no other app can pass it under the same name.
-- `--checks` takes names separated by spaces. Give a name that holds a space, such as a matrix job's, to `--check`, once for each: `--checks "tests lint" --check "Analyze (python)"`.
+- `--check` takes one name, and is given once for each: `--check tests --check "Analyze (python)"`.
 - Add your languages to `codeql.yml` and your package ecosystem to `dependabot.yml`.
 - Two things are left to do by hand, and `settings.sh` ends by naming them: a social preview image, set in GitHub's web UI, and the OpenSSF Best Practices badge, for a project registered at https://www.bestpractices.dev.
 

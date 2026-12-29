@@ -1,7 +1,7 @@
 {
   "id": "D003.01",
-  "title": "A check name with a space goes to --check",
-  "statement": "The skill puts the names without a space into --checks, and gives each name that holds one to a --check of its own.",
-  "why": "--checks splits its value on spaces, so such a name would become checks that never run and block every merge ([[cli:D005]]). Delegated.",
+  "title": "Each check name goes to a --check of its own",
+  "statement": "The skill gives each name the user picked to a --check of its own, in quotes when it holds a space.",
+  "why": "--check takes one name ([[cli:D005]]). Delegated.",
   "of": "D001"
 }
