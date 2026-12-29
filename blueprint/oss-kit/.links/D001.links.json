@@ -21,12 +21,12 @@
       "start": 121,
       "end": 121,
       "name": "caliper release publish fast-forwards release",
-      "fingerprint": "ba4271af973d42de"
+      "fingerprint": "30f78ab9164aaae0"
     },
     {
       "file": "README.md",
-      "start": 55,
-      "end": 55,
+      "start": 56,
+      "end": 56,
       "name": "git clone --branch release: the README's steps by hand clone the branch release",
       "fingerprint": "6e6debe5027a3cc6"
     }
