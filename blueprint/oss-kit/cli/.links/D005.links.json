@@ -1,64 +1,50 @@
 {
   "state": "implemented",
-  "wording": "843c40eb45deba81",
+  "wording": "62a59ff0ab66720d",
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 27,
+      "start": 24,
       "end": 27,
-      "name": "every name adds to the one list: the flags add up",
-      "fingerprint": "8f3c281743c6471c"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 36,
-      "end": 37,
       "name": "--check takes one name as written",
-      "fingerprint": "b4fc9bfbe5783011"
+      "fingerprint": "59211846ee74c9b2"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 39,
-      "end": 39,
-      "name": "--checks splits its value on spaces",
-      "fingerprint": "fa7f3068dbb49b49"
+      "start": 31,
+      "end": 31,
+      "name": "every --check adds to the one list",
+      "fingerprint": "6b5c1c43e04a6aa7"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 42,
-      "end": 45,
-      "name": "--checks refuses a word that is / or starts with (, points to --check",
-      "fingerprint": "d5d9fb8e5154e0ba"
+      "start": 34,
+      "end": 34,
+      "name": "--checks is an unknown argument",
+      "fingerprint": "dcacf767fbf119d9"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 229,
-      "end": 234,
-      "name": "--checks refuses ( and /, points to --check, no gh call",
-      "fingerprint": "2758c50c209d8aa7"
+      "start": 218,
+      "end": 222,
+      "name": "no flag takes several names",
+      "fingerprint": "a1051e28cedd470f"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 241,
-      "end": 252,
-      "name": "--check names with spaces kept whole, added to --checks in order",
-      "fingerprint": "48c8dee56a8a60df"
+      "start": 239,
+      "end": 244,
+      "name": "names with spaces kept whole, in order",
+      "fingerprint": "a48d7fcd5bf5ae0d"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 255,
-      "end": 259,
-      "name": "two --checks add up",
-      "fingerprint": "672b9e2b27593b84"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 262,
-      "end": 276,
+      "start": 247,
+      "end": 261,
       "name": "a dry run prints a spaced name as one check",
-      "fingerprint": "510b197737abcf84"
+      "fingerprint": "9c433e2e610bfb0d"
     }
   ],
   "references": {}

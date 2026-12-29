@@ -45,17 +45,17 @@ After the files are on the default branch, settle which CI jobs main should requ
    - `types` that lacks `opened`, or lacks `synchronize`: it does not run on a new pull request, or does not run again on new commits. The kit's own `lock` has only `opened`, so never require it.
 
    A job skipped by its own `if:` is different: GitHub counts it as passed. That holds only when its workflow runs.
-3. Go through the jobs one by one: say what each checks, and ask whether main should require it. None is a valid answer; then leave out `--checks` and `--check`. When `protect-main` already requires checks, that keeps them: have the user remove them in GitHub's web UI.
-4. Put the names the user picked into `--checks`, separated by spaces. Give each name that holds a space to a `--check` of its own, such as `--check "Analyze (python)"`; in `--checks` it would be taken for two checks that never run. Leave out the flag that has no name. A run sets all the checks `protect-main` requires, so name every one the user wants, the ones it requires already included.
+3. Go through the jobs one by one: say what each checks, and ask whether main should require it. None is a valid answer; then leave out `--check`. When `protect-main` already requires checks, that keeps them: have the user remove them in GitHub's web UI.
+4. Give each name the user picked to a `--check` of its own, in quotes when it holds a space, such as `--check tests --check "Analyze (python)"`. A run sets all the checks `protect-main` requires, so name every one the user wants, the ones it requires already included.
 
 Then run it with `--dry-run` first: it changes nothing, and says of each setting whether a run would change it. Show the user what would change, then, with their yes, run it without:
 
 ```bash
-oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>" --check "<one whose name holds a space>" --dry-run
-oss-kit settings <owner>/<repo> --checks "<the CI jobs main should require>" --check "<one whose name holds a space>"
+oss-kit settings <owner>/<repo> --check "<a CI job main should require>" --check "<another>" --dry-run
+oss-kit settings <owner>/<repo> --check "<a CI job main should require>" --check "<another>"
 ```
 
-It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. The checks must be GitHub Actions jobs: the ruleset takes a check only when GitHub Actions posts it. When `protect-main` already exists, a run with `--checks` or `--check` changes only the checks it requires and keeps the rest of it, and a run without leaves it alone.
+It sets squash merges only, branches deleted on merge, the wiki off, secret scanning and push protection, private vulnerability reporting, Dependabot alerts, a read-only workflow token, approval before any outside contributor's workflow runs, the labels `proposal` and `bug`, and a ruleset `protect-main`. The checks must be GitHub Actions jobs: the ruleset takes a check only when GitHub Actions posts it. When `protect-main` already exists, a run with `--check` changes only the checks it requires and keeps the rest of it, and a run without leaves it alone.
 
 ## 5. Before the repo goes public
 

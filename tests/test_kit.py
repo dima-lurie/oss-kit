@@ -205,33 +205,31 @@ def checks(*names: str) -> list[dict]:
     return [{"context": name, "integration_id": ACTIONS} for name in names]
 
 
+def flags(*names: str) -> list[str]:
+    return [arg for name in names for arg in ("--check", name)]
+
+
 def requiring(*names: str) -> dict:
     """The hand-set protect-main, requiring these checks in place of its own."""
     rule = {**HAND_RULES[3], "parameters": {"required_status_checks": checks(*names)}}
     return {**HAND_SET, "rules": [*HAND_RULES[:3], rule]}
 
 
-def test_settings_refuses_an_empty_or_unsafe_check_before_any_call(tmp_path: Path) -> None:
-    for i, bad in enumerate((["--checks"], ["--checks", " "], ["--checks", "te\x01sts"], ["--checks", "--dry-run"])):
-        reply, calls = settings(tmp_path / str(i), *bad)
-        assert reply.returncode == 2, bad
-        assert calls == [], bad
+def test_settings_refuses_a_flag_that_took_several_names(tmp_path: Path) -> None:
+    reply, calls = settings(tmp_path, "--checks", "tests lint")
+    assert reply.returncode == 2
+    assert "unknown argument: --checks" in reply.stderr
+    assert calls == []
 
 
 def test_settings_refuses_a_bad_name_to_check_before_any_call(tmp_path: Path) -> None:
-    for i, bad in enumerate(([], [""], [" "], ["--dry-run"], ["Analyze\t(python)"], ["tests\nlint"], ["tests\n"])):
+    for i, bad in enumerate(
+        ([], [""], [" "], ["--dry-run"], ["te\x01sts"], ["Analyze\t(python)"], ["tests\nlint"], ["tests\n"])
+    ):
         reply, calls = settings(tmp_path / str(i), "--check", *bad)
         assert reply.returncode == 2, bad
         assert "check name" in reply.stderr, bad
         assert calls == [], bad
-
-
-@pytest.mark.parametrize("name", ["Analyze (python)", "tests (3.12, ubuntu-latest)", "build / test"])
-def test_settings_refuses_to_split_a_name_github_writes_with_a_space(tmp_path: Path, name: str) -> None:
-    reply, calls = settings(tmp_path, "--checks", f"lint {name}")
-    assert reply.returncode == 2
-    assert "--check " in reply.stderr
-    assert calls == []
 
 
 # A matrix job, one of two dimensions, a called workflow's job, two spaces in a row, and a name that needs escaping.
@@ -240,27 +238,14 @@ SPACED = ["Analyze (python)", "tests (3.12, ubuntu-latest)", "build / test", "tw
 
 @pytest.mark.parametrize("rulesets", [[], [HAND_SET]])
 def test_settings_requires_a_check_whose_name_holds_a_space(tmp_path: Path, rulesets: list[dict]) -> None:
-    reply, calls = settings(tmp_path / "alone", "--check", SPACED[0], rulesets=rulesets)
+    reply, calls = settings(tmp_path, *flags("tests", *SPACED), rulesets=rulesets)
     assert reply.returncode == 0, reply.stderr
     [(_, _, body)] = ruleset_calls(calls)
-    assert required_checks(body) == checks(SPACED[0])
-
-    flags = [arg for name in SPACED for arg in ("--check", name)]
-    reply, calls = settings(tmp_path / "beside", *flags[:2], "--checks", "tests lint", *flags[2:], rulesets=rulesets)
-    assert reply.returncode == 0, reply.stderr
-    [(_, _, body)] = ruleset_calls(calls)
-    assert required_checks(body) == checks(SPACED[0], "tests", "lint", *SPACED[1:])
-
-
-def test_settings_adds_up_the_checks_of_every_flag(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", "tests", "--checks", "lint")
-    assert reply.returncode == 0, reply.stderr
-    [(_, _, ruleset)] = ruleset_calls(calls)
-    assert required_checks(ruleset) == checks("tests", "lint")
+    assert required_checks(body) == checks("tests", *SPACED)
 
 
 def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> None:
-    args = ("--checks", "tests", "--check", "Analyze (python)", "--dry-run")
+    args = (*flags("tests", "Analyze (python)"), "--dry-run")
     reply, calls = settings(tmp_path / "new", *args, state=NONE_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
@@ -277,7 +262,7 @@ def test_a_dry_run_prints_a_name_with_a_space_as_one_check(tmp_path: Path) -> No
 
 
 def test_settings_creates_protect_main_requiring_checks_from_github_actions(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", "tests lint", rulesets=[{"id": 1, "name": "other", "rules": []}])
+    reply, calls = settings(tmp_path, *flags("tests", "lint"), rulesets=[{"id": 1, "name": "other", "rules": []}])
     assert reply.returncode == 0, reply.stderr
     [(method, path, ruleset)] = ruleset_calls(calls)
     assert (method, path) == ("POST", "repos/o/r/rulesets")
@@ -306,7 +291,7 @@ def test_settings_creates_protect_main_with_no_check(tmp_path: Path) -> None:
 
 
 def test_settings_takes_a_check_name_as_written_not_as_a_file_pattern(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", "*")
+    reply, calls = settings(tmp_path, "--check", "*")
     assert reply.returncode == 0, reply.stderr
     [(_, _, ruleset)] = ruleset_calls(calls)
     assert required_checks(ruleset) == checks("*")
@@ -317,7 +302,7 @@ AWKWARD = ['te"sts', "te\\sts", "\\(env)", "\\t"]
 
 
 def test_settings_escapes_a_check_name_when_it_creates_protect_main(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", " ".join(AWKWARD))
+    reply, calls = settings(tmp_path, *flags(*AWKWARD))
     assert reply.returncode == 0, reply.stderr
     [(_, _, ruleset)] = ruleset_calls(calls)
     assert required_checks(ruleset) == checks(*AWKWARD)
@@ -326,7 +311,7 @@ def test_settings_escapes_a_check_name_when_it_creates_protect_main(tmp_path: Pa
 
 def test_settings_escapes_a_check_name_when_it_changes_protect_main(tmp_path: Path) -> None:
     for i, ruleset in enumerate((HAND_SET, {**HAND_SET, "rules": HAND_RULES[:3]})):
-        reply, calls = settings(tmp_path / str(i), "--checks", " ".join(AWKWARD), rulesets=[ruleset])
+        reply, calls = settings(tmp_path / str(i), *flags(*AWKWARD), rulesets=[ruleset])
         assert reply.returncode == 0, reply.stderr
         [(_, _, body)] = ruleset_calls(calls)
         assert required_checks(body) == checks(*AWKWARD)
@@ -334,7 +319,7 @@ def test_settings_escapes_a_check_name_when_it_changes_protect_main(tmp_path: Pa
 
 def test_settings_changes_only_the_checks_of_an_existing_protect_main(tmp_path: Path) -> None:
     other = {"id": 1, "name": "other", "rules": []}
-    reply, calls = settings(tmp_path, "--checks", "tests lint", rulesets=[other, HAND_SET])
+    reply, calls = settings(tmp_path, *flags("tests", "lint"), rulesets=[other, HAND_SET])
     assert reply.returncode == 0, reply.stderr
     [(method, path, body)] = ruleset_calls(calls)
     assert (method, path) == ("PUT", "repos/o/r/rulesets/42")
@@ -355,7 +340,7 @@ def test_settings_changes_only_the_checks_of_an_existing_protect_main(tmp_path: 
 
 def test_settings_adds_checks_to_an_existing_protect_main_that_had_none(tmp_path: Path) -> None:
     without = {**HAND_SET, "rules": HAND_RULES[:3]}
-    reply, calls = settings(tmp_path, "--checks", "tests", rulesets=[without])
+    reply, calls = settings(tmp_path, "--check", "tests", rulesets=[without])
     assert reply.returncode == 0, reply.stderr
     [(_, _, body)] = ruleset_calls(calls)
     assert body["rules"][:3] == HAND_RULES[:3]
@@ -370,7 +355,7 @@ def test_settings_keeps_an_existing_protect_main_without_checks(tmp_path: Path) 
 
 
 def test_settings_stops_when_it_cannot_read_the_rulesets(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", "tests", rulesets="fail")
+    reply, calls = settings(tmp_path, "--check", "tests", rulesets="fail")
     assert reply.returncode == 1
     assert "failed: reading the repo's rulesets" in reply.stderr
     assert ruleset_calls(calls) == []
@@ -448,7 +433,7 @@ def writes(calls: list[dict]) -> list[list[str]]:
 
 
 def test_a_dry_run_says_what_it_would_set_and_writes_nothing(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--dry-run", "--checks", "tests lint", state=NONE_SET)
+    reply, calls = settings(tmp_path, "--dry-run", *flags("tests", "lint"), state=NONE_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
     lines = reply.stdout.splitlines()
@@ -464,7 +449,7 @@ def test_a_dry_run_names_the_same_settings_as_a_run(tmp_path: Path) -> None:
 
 
 def test_a_dry_run_says_what_is_set_already(tmp_path: Path) -> None:
-    args = ("--checks", "tests lint", "--dry-run")
+    args = (*flags("tests", "lint"), "--dry-run")
     reply, calls = settings(tmp_path, *args, rulesets=[requiring("lint", "tests")], state=ALL_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
@@ -473,7 +458,7 @@ def test_a_dry_run_says_what_is_set_already(tmp_path: Path) -> None:
 
 
 def test_a_dry_run_shows_the_checks_it_would_replace(tmp_path: Path) -> None:
-    reply, calls = settings(tmp_path, "--checks", 'te"sts', "--dry-run", rulesets=[HAND_SET], state=ALL_SET)
+    reply, calls = settings(tmp_path, "--check", 'te"sts', "--dry-run", rulesets=[HAND_SET], state=ALL_SET)
     assert reply.returncode == 0, reply.stderr
     assert writes(calls) == []
     assert 'protect-main requires now: "old"\n' in reply.stdout
@@ -513,7 +498,7 @@ def test_a_dry_run_names_the_one_setting_that_differs(
 def test_a_dry_run_would_set_a_check_that_any_app_can_pass(tmp_path: Path) -> None:
     anyone = {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "tests"}]}}
     ruleset = {**HAND_SET, "rules": [anyone]}
-    reply, _ = settings(tmp_path, "--dry-run", "--checks", "tests", rulesets=[ruleset], state=ALL_SET)
+    reply, _ = settings(tmp_path, "--dry-run", "--check", "tests", rulesets=[ruleset], state=ALL_SET)
     assert 'would set: the checks protect-main requires, its other rules kept: "tests"' in reply.stdout
 
 

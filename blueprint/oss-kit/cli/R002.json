@@ -1,7 +1,7 @@
 {
   "id": "R002.01",
-  "title": "Another separator or quotes inside --checks",
-  "statement": "Let --checks itself hold a name with a space, by separating names with commas, by quotes inside the value, or by taking one name each time it is given.",
-  "why": "A matrix job of two dimensions has a comma in its name, and quotes inside the value have to be quoted again for the shell. One name each time would turn \"tests lint\", valid until now, into one check that never runs.",
+  "title": "A flag that takes several names",
+  "statement": "--checks would take names separated by spaces, beside --check for a name that holds one; or separated by commas, or quoted inside the value.",
+  "why": "It was there until #97. Two flags for one thing took code to catch a name split wrongly, as \"Analyze (python)\". A matrix job of two dimensions has a comma in its name, and quotes inside the value have to be quoted again for the shell.",
   "of": "D005"
 }

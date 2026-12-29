@@ -1,7 +1,7 @@
 {
   "id": "D005.01",
-  "title": "--check names one check, which may hold spaces",
-  "statement": "Beside --checks, which takes names separated by spaces, --check takes one name as written and is given again for each more. The two add up. --checks refuses a word that is / or starts with (, and points to --check.",
-  "why": "GitHub names a matrix job \"Analyze (python)\"; split, it would require checks that never run and block every merge. One flag for each value is how gh takes labels, and it leaves the quoting to the shell and --checks as it was. Delegated.",
+  "title": "--check names one check, and is given once for each",
+  "statement": "--check takes one name as written, spaces included, and is given again for each more. No flag takes several names.",
+  "why": "GitHub names a matrix job \"Analyze (python)\"; split at its space, it would require checks that never run and block every merge. One flag for each value is how gh takes labels, and it leaves the quoting to the shell. Delegated; alone since #97.",
   "topic": "interface"
 }
