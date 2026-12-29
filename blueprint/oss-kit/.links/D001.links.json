@@ -10,11 +10,18 @@
       "fingerprint": "dcf129339ce7720f"
     },
     {
-      "file": ".github/workflows/release.yml",
-      "start": 4,
-      "end": 5,
-      "name": "caliper release publish fast-forwards release after the tests pass: the branch release is the latest release, moved only when one is published",
-      "fingerprint": "435e16b79fc77b9a"
+      "file": ".github/workflows/tests.yml",
+      "start": 86,
+      "end": 89,
+      "name": "the job release runs after the tests, and moves the branch release",
+      "fingerprint": "ac954e5532f884dc"
+    },
+    {
+      "file": ".github/workflows/tests.yml",
+      "start": 121,
+      "end": 121,
+      "name": "caliper release publish fast-forwards release",
+      "fingerprint": "ba4271af973d42de"
     },
     {
       "file": "README.md",
