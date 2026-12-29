@@ -41,7 +41,7 @@
       "file": "plugin/scripts/settings.sh",
       "start": 130,
       "end": 135,
-      "name": "with --checks or --check, shows the checks protect-main requires now",
+      "name": "with --check, shows the checks protect-main requires now",
       "fingerprint": "fecdb72dfb7df7fc"
     },
     {

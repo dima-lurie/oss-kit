@@ -36,7 +36,7 @@
       "file": "tests/test_kit.py",
       "start": 239,
       "end": 244,
-      "name": "--check names with spaces kept whole, added to --checks in order",
+      "name": "names with spaces kept whole, in order",
       "fingerprint": "a48d7fcd5bf5ae0d"
     },
     {

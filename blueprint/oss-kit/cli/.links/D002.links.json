@@ -27,7 +27,7 @@
       "file": "plugin/scripts/settings.sh",
       "start": 140,
       "end": 141,
-      "name": "with neither flag: keeps the ruleset and says so",
+      "name": "without --check: keeps the ruleset and says so",
       "fingerprint": "ba3b02ed97a2519e"
     }
   ],
