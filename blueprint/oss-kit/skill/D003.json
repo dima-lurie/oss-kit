@@ -1,5 +1,5 @@
 {
-  "id": "D003.01",
+  "id": "D003",
   "title": "Each check name goes to a --check of its own",
   "statement": "The skill gives each name the user picked to a --check of its own, in quotes when it holds a space.",
   "why": "--check takes one name ([[cli:D005]]). Delegated.",
