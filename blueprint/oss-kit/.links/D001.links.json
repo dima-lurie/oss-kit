@@ -4,40 +4,35 @@
   "anchors": [
     {
       "file": ".claude-plugin/marketplace.json",
-      "start": 11,
-      "end": 16,
+      "lines": 6,
       "name": "the plugin's source: git-subdir, ref release: oss-kit's own marketplace installs the plugin from the branch release",
-      "fingerprint": "dcf129339ce7720f"
+      "fingerprint": "9bef-dcf129339ce7720f"
     },
     {
       "file": ".github/workflows/tests.yml",
-      "start": 86,
-      "end": 89,
-      "name": "the job release runs after the tests, and moves the branch release",
-      "fingerprint": "ac954e5532f884dc"
+      "lines": 1,
+      "name": "caliper release publish fast-forwards release: the branch release holds the latest release",
+      "fingerprint": "4d38-4d382861c0e7d97f"
     },
     {
       "file": ".github/workflows/tests.yml",
-      "start": 121,
-      "end": 121,
-      "name": "caliper release publish fast-forwards release",
-      "fingerprint": "30f78ab9164aaae0"
+      "lines": 4,
+      "name": "the job release runs after the tests, and moves the branch release: the branch release holds the latest release",
+      "fingerprint": "632e-ac954e5532f884dc"
     },
     {
       "file": "README.md",
-      "start": 56,
-      "end": 56,
+      "lines": 1,
       "name": "git clone --branch release: the README's steps by hand clone the branch release",
-      "fingerprint": "6e6debe5027a3cc6"
+      "fingerprint": "6e6d-6e6debe5027a3cc6"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 110,
-      "end": 119,
+      "lines": 10,
       "name": "test_the_marketplace_installs_the_release_branch: oss-kit's own marketplace installs the plugin from the branch release",
-      "fingerprint": "a1204e15d1ce513c"
+      "fingerprint": "a700-a1204e15d1ce513c"
     }
   ],
   "references": {}

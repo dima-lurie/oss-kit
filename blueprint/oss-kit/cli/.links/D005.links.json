@@ -4,47 +4,41 @@
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 24,
-      "end": 27,
+      "lines": 4,
       "name": "--check takes one name as written",
-      "fingerprint": "59211846ee74c9b2"
+      "fingerprint": "af06-59211846ee74c9b2"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 31,
-      "end": 31,
-      "name": "every --check adds to the one list",
-      "fingerprint": "6b5c1c43e04a6aa7"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 34,
-      "end": 34,
+      "lines": 1,
       "name": "--checks is an unknown argument",
-      "fingerprint": "dcacf767fbf119d9"
+      "fingerprint": "dcac-dcacf767fbf119d9"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 1,
+      "name": "every --check adds to the one list",
+      "fingerprint": "6b5c-6b5c1c43e04a6aa7"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 218,
-      "end": 222,
-      "name": "no flag takes several names",
-      "fingerprint": "a1051e28cedd470f"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 239,
-      "end": 244,
-      "name": "names with spaces kept whole, in order",
-      "fingerprint": "a48d7fcd5bf5ae0d"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 247,
-      "end": 261,
+      "lines": 15,
       "name": "a dry run prints a spaced name as one check",
-      "fingerprint": "9c433e2e610bfb0d"
+      "fingerprint": "63aa-9c433e2e610bfb0d"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 6,
+      "name": "names with spaces kept whole, in order",
+      "fingerprint": "1564-a48d7fcd5bf5ae0d"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 5,
+      "name": "no flag takes several names",
+      "fingerprint": "dca7-a1051e28cedd470f"
     }
   ],
   "references": {}

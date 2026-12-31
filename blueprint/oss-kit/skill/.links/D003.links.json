@@ -4,10 +4,9 @@
   "anchors": [
     {
       "file": "plugin/skills/oss-kit/SKILL.md",
-      "start": 49,
-      "end": 49,
+      "lines": 1,
       "name": "each name to its own --check, in quotes when it holds a space",
-      "fingerprint": "d4e526213d61da4b"
+      "fingerprint": "d4e5-d4e526213d61da4b"
     }
   ],
   "proofs": [],

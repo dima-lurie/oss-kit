@@ -4,68 +4,59 @@
   "anchors": [
     {
       "file": "plugin/template/.github/workflows/lock-own-threads.yml",
-      "start": 20,
-      "end": 22,
+      "lines": 3,
       "name": "lock: outsiders never reach the job",
-      "fingerprint": "7d3fca36274a253f"
+      "fingerprint": "6623-7d3fca36274a253f"
     },
     {
       "file": "plugin/template/.github/workflows/lock-own-threads.yml",
-      "start": 39,
-      "end": 43,
+      "lines": 5,
       "name": "lock: owner and Dependabot not looked up; member or collaborator counts only with admin or write; a failed read fails",
-      "fingerprint": "642ec6e2c726017c"
+      "fingerprint": "d2f5-642ec6e2c726017c"
     },
     {
       "file": "plugin/template/.github/workflows/outsider-forms.yml",
-      "start": 17,
-      "end": 20,
-      "name": "forms: the owner never reaches the job",
-      "fingerprint": "010394ad0c81bc63"
-    },
-    {
-      "file": "plugin/template/.github/workflows/outsider-forms.yml",
-      "start": 36,
-      "end": 42,
+      "lines": 7,
       "name": "forms: only a member or collaborator looked up; read or none is an outsider; a failed read fails",
-      "fingerprint": "b50950fc6ba06a17"
+      "fingerprint": "11b6-b50950fc6ba06a17"
+    },
+    {
+      "file": "plugin/template/.github/workflows/outsider-forms.yml",
+      "lines": 4,
+      "name": "forms: the owner never reaches the job",
+      "fingerprint": "6623-010394ad0c81bc63"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 560,
-      "end": 568,
-      "name": "admin and write count, read and none do not, in both workflows",
-      "fingerprint": "07ce4654c2af89a5"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 571,
-      "end": 573,
+      "lines": 3,
       "name": "a failed lookup fails the step and changes nothing",
-      "fingerprint": "a0f2b3ae96f45954"
+      "fingerprint": "eaf8-a0f2b3ae96f45954"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 576,
-      "end": 579,
+      "lines": 9,
+      "name": "admin and write count, read and none do not, in both workflows",
+      "fingerprint": "ee49-07ce4654c2af89a5"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 4,
       "name": "owner, Dependabot and an outsider are not looked up",
-      "fingerprint": "96a86db2f4170bc7"
+      "fingerprint": "0e2d-96a86db2f4170bc7"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 589,
-      "end": 599,
+      "lines": 11,
       "name": "the job conditions, held as text",
-      "fingerprint": "d6b80d731acc2de8"
+      "fingerprint": "5def-d6b80d731acc2de8"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 602,
-      "end": 617,
+      "lines": 16,
       "name": "the scripts read author and association from the event",
-      "fingerprint": "87163b0249c143fe"
+      "fingerprint": "af34-87163b0249c143fe"
     }
   ],
   "references": {}
