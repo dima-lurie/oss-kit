@@ -4,68 +4,59 @@
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 14,
-      "end": 14,
-      "name": "set -f: no name is a file pattern",
-      "fingerprint": "794e4154e0f366f8"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 25,
-      "end": 25,
-      "name": "refuses --check with no name, exit 2",
-      "fingerprint": "6a7b8dc3759d6bf6"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 27,
-      "end": 27,
-      "name": "refuses a flag as the value, exit 2",
-      "fingerprint": "701035b5774c30a1"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 28,
-      "end": 30,
-      "name": "refuses a name with an ASCII control character, exit 2",
-      "fingerprint": "3f4072393e34109e"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 105,
-      "end": 105,
+      "lines": 1,
       "name": "escapes a quote or a backslash for the JSON and the jq program",
-      "fingerprint": "ef11d35202af3b54"
+      "fingerprint": "ef11-ef11d35202af3b54"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 1,
+      "name": "refuses --check with no name, exit 2",
+      "fingerprint": "6a7b-6a7b8dc3759d6bf6"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 1,
+      "name": "refuses a flag as the value, exit 2",
+      "fingerprint": "7010-701035b5774c30a1"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 3,
+      "name": "refuses a name with an ASCII control character, exit 2",
+      "fingerprint": "8ec1-3f4072393e34109e"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 1,
+      "name": "set -f: no name is a file pattern",
+      "fingerprint": "794e-794e4154e0f366f8"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 225,
-      "end": 232,
-      "name": "--check: missing, empty, blank, flag, tab, newline refused with 2, no gh call",
-      "fingerprint": "c3d49c5bc8eb3aff"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 293,
-      "end": 297,
+      "lines": 5,
       "name": "* is taken as written",
-      "fingerprint": "dbffec1ad1a6f196"
+      "fingerprint": "3084-dbffec1ad1a6f196"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 304,
-      "end": 309,
-      "name": "quote and backslash escaped when creating",
-      "fingerprint": "547ba4ca339b1ca3"
+      "lines": 8,
+      "name": "--check: missing, empty, blank, flag, tab, newline refused with 2, no gh call",
+      "fingerprint": "3f6b-c3d49c5bc8eb3aff"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 312,
-      "end": 317,
+      "lines": 6,
       "name": "quote and backslash escaped in the jq program when changing",
-      "fingerprint": "2833eaa127de0c63"
+      "fingerprint": "ae49-2833eaa127de0c63"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 6,
+      "name": "quote and backslash escaped when creating",
+      "fingerprint": "1d0b-547ba4ca339b1ca3"
     }
   ],
   "references": {}

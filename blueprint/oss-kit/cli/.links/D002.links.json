@@ -4,61 +4,53 @@
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 117,
-      "end": 119,
+      "lines": 3,
       "name": "finds an existing protect-main",
-      "fingerprint": "a7fe77d1c2b950d0"
+      "fingerprint": "32b6-a7fe77d1c2b950d0"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 124,
-      "end": 129,
-      "name": "with checks named: replaces or adds only the required_status_checks rule, through gh's jq",
-      "fingerprint": "d272e89ebc3cd016"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 136,
-      "end": 139,
+      "lines": 4,
       "name": "sends only the rules, says its other rules are kept",
-      "fingerprint": "7dbf3008b98fe1a0"
+      "fingerprint": "b06e-7dbf3008b98fe1a0"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 140,
-      "end": 141,
+      "lines": 6,
+      "name": "with checks named: replaces or adds only the required_status_checks rule, through gh's jq",
+      "fingerprint": "3c46-d272e89ebc3cd016"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 2,
       "name": "without --check: keeps the ruleset and says so",
-      "fingerprint": "ba3b02ed97a2519e"
+      "fingerprint": "235d-ba3b02ed97a2519e"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 239,
-      "end": 244,
+      "lines": 6,
       "name": "--check also updates an existing protect-main",
-      "fingerprint": "a48d7fcd5bf5ae0d"
+      "fingerprint": "1564-a48d7fcd5bf5ae0d"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 320,
-      "end": 338,
-      "name": "only the checks change; other rules kept; bypass and enforcement not sent; says so",
-      "fingerprint": "e11422785377ef37"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 341,
-      "end": 347,
+      "lines": 7,
       "name": "adds the checks rule when there was none",
-      "fingerprint": "2bcce9402c218beb"
+      "fingerprint": "8313-2bcce9402c218beb"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 350,
-      "end": 354,
+      "lines": 5,
       "name": "no flag: no write to the ruleset, says kept",
-      "fingerprint": "8cb1d8c403a8dbd6"
+      "fingerprint": "78e6-8cb1d8c403a8dbd6"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 19,
+      "name": "only the checks change; other rules kept; bypass and enforcement not sent; says so",
+      "fingerprint": "6190-e11422785377ef37"
     }
   ],
   "references": {}

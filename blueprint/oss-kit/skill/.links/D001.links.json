@@ -4,24 +4,21 @@
   "anchors": [
     {
       "file": "plugin/skills/oss-kit/SKILL.md",
-      "start": 39,
-      "end": 41,
-      "name": "before the settings, list the PR jobs by the name of their check",
-      "fingerprint": "c81f557d4e73d2b3"
-    },
-    {
-      "file": "plugin/skills/oss-kit/SKILL.md",
-      "start": 42,
-      "end": 47,
-      "name": "say which run only on some paths, branches or event types",
-      "fingerprint": "b1803c9645cd8890"
-    },
-    {
-      "file": "plugin/skills/oss-kit/SKILL.md",
-      "start": 48,
-      "end": 48,
+      "lines": 1,
       "name": "ask about each; none is a valid answer",
-      "fingerprint": "b2678aa54bd064a8"
+      "fingerprint": "b267-b2678aa54bd064a8"
+    },
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "lines": 3,
+      "name": "before the settings, list the PR jobs by the name of their check",
+      "fingerprint": "ca8d-c81f557d4e73d2b3"
+    },
+    {
+      "file": "plugin/skills/oss-kit/SKILL.md",
+      "lines": 6,
+      "name": "say which run only on some paths, branches or event types",
+      "fingerprint": "8976-b1803c9645cd8890"
     }
   ],
   "proofs": [],

@@ -4,117 +4,101 @@
   "anchors": [
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 33,
-      "end": 33,
-      "name": "the --dry-run flag",
-      "fingerprint": "25015e91108893c3"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 41,
-      "end": 43,
-      "name": "a user who does not administer the repo stops a dry run, exit 1",
-      "fingerprint": "5d509853d1598753"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 51,
-      "end": 63,
-      "name": "step: writes only outside a dry run; reads, says would set or already set; not found is not set; any other failed read exits 1",
-      "fingerprint": "a9be7060cccd184e"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 117,
-      "end": 118,
-      "name": "a failed read of the rulesets exits 1",
-      "fingerprint": "cb55f959984ce61d"
-    },
-    {
-      "file": "plugin/scripts/settings.sh",
-      "start": 127,
-      "end": 129,
+      "lines": 3,
       "name": "a failed read of protect-main exits 1",
-      "fingerprint": "fe525de8397781a4"
+      "fingerprint": "7110-fe525de8397781a4"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 130,
-      "end": 135,
+      "lines": 2,
+      "name": "a failed read of the rulesets exits 1",
+      "fingerprint": "32b6-cb55f959984ce61d"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 3,
+      "name": "a user who does not administer the repo stops a dry run, exit 1",
+      "fingerprint": "3d43-5d509853d1598753"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 13,
+      "name": "step: writes only outside a dry run; reads, says would set or already set; not found is not set; any other failed read exits 1",
+      "fingerprint": "2887-a9be7060cccd184e"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 1,
+      "name": "the --dry-run flag",
+      "fingerprint": "2501-25015e91108893c3"
+    },
+    {
+      "file": "plugin/scripts/settings.sh",
+      "lines": 6,
       "name": "with --check, shows the checks protect-main requires now",
-      "fingerprint": "fecdb72dfb7df7fc"
+      "fingerprint": "4f90-fecdb72dfb7df7fc"
     },
     {
       "file": "plugin/scripts/settings.sh",
-      "start": 140,
-      "end": 141,
+      "lines": 2,
       "name": "without --check, an existing protect-main is kept",
-      "fingerprint": "ba3b02ed97a2519e"
+      "fingerprint": "235d-ba3b02ed97a2519e"
     }
   ],
   "proofs": [
     {
       "file": "tests/test_kit.py",
-      "start": 247,
-      "end": 261,
-      "name": "the checks required now, a name with a space as one",
-      "fingerprint": "9c433e2e610bfb0d"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 357,
-      "end": 361,
+      "lines": 5,
       "name": "a failed read of the rulesets stops it with exit status 1",
-      "fingerprint": "de27f31c9242a8b8"
+      "fingerprint": "62db-de27f31c9242a8b8"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 435,
-      "end": 441,
-      "name": "not found means would set, and nothing is written",
-      "fingerprint": "1a31ed1c194abaee"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 451,
-      "end": 457,
-      "name": "already set, and nothing is written",
-      "fingerprint": "d5d97bfc4e7b343d"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 460,
-      "end": 465,
-      "name": "shows the checks protect-main requires now",
-      "fingerprint": "fd1bbf3ff8ce3f55"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 468,
-      "end": 472,
-      "name": "without checks, protect-main is kept",
-      "fingerprint": "bf2abc9dcfe082eb"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 475,
-      "end": 479,
+      "lines": 5,
       "name": "a failed read stops it with exit status 1",
-      "fingerprint": "60aa7ed68aff4cd9"
+      "fingerprint": "50b4-60aa7ed68aff4cd9"
     },
     {
       "file": "tests/test_kit.py",
-      "start": 482,
-      "end": 495,
-      "name": "would set names each setting that differs",
-      "fingerprint": "e39a20b061c19aa2"
-    },
-    {
-      "file": "tests/test_kit.py",
-      "start": 505,
-      "end": 511,
+      "lines": 7,
       "name": "a user who does not administer the repo stops it with exit status 1",
-      "fingerprint": "5ccee8abf507d1aa"
+      "fingerprint": "4e8c-5ccee8abf507d1aa"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 7,
+      "name": "already set, and nothing is written",
+      "fingerprint": "4599-d5d97bfc4e7b343d"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 7,
+      "name": "not found means would set, and nothing is written",
+      "fingerprint": "6fb8-1a31ed1c194abaee"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 6,
+      "name": "shows the checks protect-main requires now",
+      "fingerprint": "b8a5-fd1bbf3ff8ce3f55"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 15,
+      "name": "the checks required now, a name with a space as one",
+      "fingerprint": "63aa-9c433e2e610bfb0d"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 5,
+      "name": "without checks, protect-main is kept",
+      "fingerprint": "ed33-bf2abc9dcfe082eb"
+    },
+    {
+      "file": "tests/test_kit.py",
+      "lines": 14,
+      "name": "would set names each setting that differs",
+      "fingerprint": "1be2-e39a20b061c19aa2"
     }
   ],
   "references": {}

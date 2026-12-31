@@ -4,10 +4,9 @@
   "anchors": [
     {
       "file": "plugin/skills/oss-kit/SKILL.md",
-      "start": 41,
-      "end": 41,
+      "lines": 1,
       "name": "jobs on pull_request or pull_request_target",
-      "fingerprint": "952778a8196e521a"
+      "fingerprint": "9527-952778a8196e521a"
     }
   ],
   "proofs": [],
